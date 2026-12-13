@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار عمليات التصنيع</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  
+  :root {
+    --black: #0a0a0a;
+    --black-2: #141414;
+    --black-3: #1c1c1c;
+    --maroon: #800020;
+    --maroon-light: #a01030;
+    --maroon-dark: #5a0015;
+    --gold: #d4af37;
+    --text: #f0f0f0;
+    --text-dim: #a0a0a0;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+  }
+  
+  body {
+    background: var(--black);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(128,0,32,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(128,0,32,0.1) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  @keyframes bgPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  header {
+    text-align: center;
+    padding: 40px 20px;
+    border-bottom: 2px solid var(--maroon);
+    margin-bottom: 30px;
+    animation: fadeDown 1s ease;
+  }
+  
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  header h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--maroon-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  
+  header p {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+  }
+  
+  .logo-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: var(--maroon);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    color: var(--gold);
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: glow 1s ease-in-out infinite alternate;
+  }
+  
+  @keyframes glow {
+    from { box-shadow: 0 0 5px var(--maroon); }
+    to { box-shadow: 0 0 20px var(--maroon-light); }
+  }
+  
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+  
+  .section-card {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--maroon-dark);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(128,0,32,0.2), transparent);
+    transition: left 1s ease;
+  }
+  
+  .section-card:hover::before {
+    left: 100%;
+  }
+  
+  .section-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--maroon-light);
+    box-shadow: 0 15px 40px rgba(128,0,32,0.4);
+  }
+  
+  .section-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    display: block;
+  }
+  
+  .section-card h3 {
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  
+  .section-card p {
+    color: var(--text-dim);
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+  
+  .section-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--maroon-dark);
+  }
+  
+  .stat-item {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+  
+  .stat-item strong {
+    display: block;
+    color: var(--text);
+    font-size: 1.1rem;
+    margin-bottom: 3px;
+  }
+  
+  .quiz-screen, .review-screen {
+    display: none;
+    animation: fadeIn 1s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .quiz-screen.active, .review-screen.active {
+    display: block;
+  }
+  
+  .quiz-header {
+    background: var(--black-2);
+    border: 1px solid var(--maroon-dark);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  
+  .quiz-title {
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+  
+  .progress-container {
+    flex: 1;
+    min-width: 200px;
+    margin: 0 15px;
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--black-3);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--maroon-dark);
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--maroon), var(--gold));
+    width: 0%;
+    transition: width 1s ease;
+  }
+  
+  .progress-text {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 5px;
+  }
+  
+  .btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 1s ease;
+    font-family: inherit;
+  }
+  
+  .btn-exit {
+    background: transparent;
+    color: var(--danger);
+    border: 2px solid var(--danger);
+  }
+  
+  .btn-exit:hover {
+    background: var(--danger);
+    color: white;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-light));
+    color: white;
+    padding: 14px 30px;
+    font-size: 1.1rem;
+  }
+  
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(128,0,32,0.5);
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .btn-review {
+    background: linear-gradient(135deg, var(--warning), #e67e22);
+    color: white;
+    padding: 14px 30px;
+    font-size: 1.1rem;
+  }
+  
+  .btn-review:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(243,156,18,0.5);
+  }
+  
+  .btn-nav {
+    background: var(--black-3);
+    color: var(--text);
+    border: 2px solid var(--maroon-dark);
+    padding: 12px 25px;
+    flex: 1;
+    min-width: 120px;
+  }
+  
+  .btn-nav:hover:not(:disabled) {
+    border-color: var(--maroon-light);
+    background: var(--maroon-dark);
+  }
+  
+  .btn-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  
+  .question-card {
+    background: var(--black-2);
+    border: 2px solid var(--maroon-dark);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 20px;
+    animation: slideIn 1s ease;
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  
+  .question-number {
+    color: var(--maroon-light);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  
+  .question-text {
+    font-size: 1.25rem;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    color: var(--text);
+  }
+  
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .option {
+    background: var(--black-3);
+    border: 2px solid var(--maroon-dark);
+    border-radius: 10px;
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: all 1s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  
+  .option:hover {
+    border-color: var(--maroon-light);
+    background: rgba(128,0,32,0.15);
+    transform: translateX(-5px);
+  }
+  
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(212,175,55,0.1);
+  }
+  
+  .option.correct {
+    border-color: var(--success);
+    background: rgba(46,204,113,0.15);
+  }
+  
+  .option.wrong {
+    border-color: var(--danger);
+    background: rgba(231,76,60,0.15);
+  }
+  
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--maroon-dark);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .option.selected .option-letter {
+    background: var(--gold);
+    color: var(--black);
+  }
+  
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .results-screen {
+    display: none;
+    animation: fadeIn 1s ease;
+  }
+  
+  .results-screen.active {
+    display: block;
+  }
+  
+  .results-card {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--maroon);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--gold) var(--score-percent, 0%), var(--black-3) 0%);
+    position: relative;
+    animation: scoreReveal 1s ease;
+  }
+  
+  @keyframes scoreReveal {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--black-2);
+  }
+  
+  .score-value {
+    position: relative;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--gold);
+    z-index: 1;
+  }
+  
+  .score-label {
+    position: relative;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    z-index: 1;
+  }
+  
+  .results-title {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 15px;
+  }
+  
+  .results-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+  }
+  
+  .detail-box {
+    background: var(--black-3);
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--maroon-dark);
+  }
+  
+  .detail-box strong {
+    display: block;
+    color: var(--gold);
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+  }
+  
+  .detail-box span {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  
+  .summary-card {
+    background: var(--black-2);
+    border: 1px solid var(--maroon-dark);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  
+  .summary-card h3 {
+    color: var(--gold);
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+  }
+  
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--black-3);
+  }
+  
+  .summary-row:last-child {
+    border-bottom: none;
+    font-weight: bold;
+    color: var(--gold);
+    font-size: 1.1rem;
+    padding-top: 15px;
+    border-top: 2px solid var(--maroon);
+    margin-top: 10px;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 25px;
+  }
+  
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.5s ease;
+  }
+  
+  .modal.active {
+    display: flex;
+  }
+  
+  .modal-content {
+    background: var(--black-2);
+    border: 2px solid var(--maroon);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 400px;
+    text-align: center;
+    animation: slideIn 1s ease;
+  }
+  
+  .modal-content h3 {
+    color: var(--gold);
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+  }
+  
+  .modal-content p {
+    color: var(--text-dim);
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  
+  /* =================== شاشة المراجعة =================== */
+  .review-header {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--warning);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 25px;
+    animation: slideIn 1s ease;
+  }
+  
+  .review-header h2 {
+    color: var(--warning);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+  
+  .review-header p {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+  }
+  
+  .review-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .review-stat {
+    background: var(--black-3);
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--maroon-dark);
+    min-width: 120px;
+  }
+  
+  .review-stat strong {
+    display: block;
+    color: var(--warning);
+    font-size: 1.8rem;
+    margin-bottom: 3px;
+  }
+  
+  .review-stat span {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  
+  .mistake-card {
+    background: var(--black-2);
+    border: 2px solid var(--danger);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    animation: slideIn 1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .mistake-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 5px; height: 100%;
+    background: linear-gradient(180deg, var(--danger), var(--warning));
+  }
+  
+  .mistake-number {
+    display: inline-block;
+    background: var(--danger);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  
+  .mistake-question {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    margin-bottom: 18px;
+    color: var(--text);
+    padding-right: 10px;
+  }
+  
+  .answer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .answer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    line-height: 1.6;
+  }
+  
+  .answer-row.wrong {
+    background: rgba(231,76,60,0.12);
+    border: 1px solid var(--danger);
+  }
+  
+  .answer-row.correct {
+    background: rgba(46,204,113,0.12);
+    border: 1px solid var(--success);
+  }
+  
+  .answer-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  
+  .answer-content {
+    flex: 1;
+  }
+  
+  .answer-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .answer-row.wrong .answer-label {
+    color: var(--danger);
+  }
+  
+  .answer-row.correct .answer-label {
+    color: var(--success);
+  }
+  
+  .answer-text {
+    color: var(--text);
+    font-size: 0.98rem;
+  }
+  
+  .no-mistakes {
+    text-align: center;
+    padding: 50px 20px;
+    background: var(--black-2);
+    border: 2px solid var(--success);
+    border-radius: 16px;
+    animation: slideIn 1s ease;
+  }
+  
+  .no-mistakes-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    display: block;
+  }
+  
+  .no-mistakes h3 {
+    color: var(--success);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+  
+  .no-mistakes p {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+  }
+  
+  .review-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+  
+  @media (max-width: 768px) {
+    header h1 { font-size: 1.8rem; }
+    .question-text { font-size: 1.1rem; }
+    .quiz-header { flex-direction: column; text-align: center; }
+    .progress-container { margin: 10px 0; width: 100%; }
+    .section-card { padding: 20px; }
+    .results-card { padding: 25px; }
+    .score-circle { width: 150px; height: 150px; }
+    .score-circle::before { width: 125px; height: 125px; }
+    .score-value { font-size: 2rem; }
+    .mistake-card { padding: 18px; }
+    .mistake-question { font-size: 1rem; }
+    .review-header h2 { font-size: 1.4rem; }
+    .review-stat { min-width: 100px; padding: 10px 15px; }
+    .review-stat strong { font-size: 1.4rem; }
+  }
+  
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--maroon-dark); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--maroon); }
+  
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>⚙️ اختبار عمليات التصنيع</h1>
+    <p>منصة احترافية لاختبار المعرفة في الحفر والتكلفة والتشكيل</p>
+  </header>
+
+  <div id="homeScreen">
+    <div class="sections-grid">
+      <div class="section-card" onclick="startQuiz('drilling')">
+        <span class="section-icon">🔩</span>
+        <h3>الحفر</h3>
+        <p>ماكينات وعمليات وأدوات الحفر</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('costs')">
+        <span class="section-icon">💰</span>
+        <h3>التكلفة</h3>
+        <p>تكاليف التصنيع وحساباتها</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('forming')">
+        <span class="section-icon">🔧</span>
+        <h3>التشكيل</h3>
+        <p>عمليات تشكيل المعادن والانحناء</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+
+      <div class="section-card" onclick="startQuiz('materials')">
+        <span class="section-icon">🧱</span>
+        <h3>المواد</h3>
+        <p>خواص وأنواع المواد المستخدمة في التصنيع</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('cutting')">
+        <span class="section-icon">🔪</span>
+        <h3>القطع</h3>
+        <p>مواد القطع وحساب كتلة المكونات</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('marking')">
+        <span class="section-icon">📐</span>
+        <h3>العلام</h3>
+        <p>أدوات وضع العلامات على المعادن</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('sawing')">
+        <span class="section-icon">🪚</span>
+        <h3>النشر</h3>
+        <p>مناشير المعادن وطرق النشر</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('filing')">
+        <span class="section-icon">🛠️</span>
+        <h3>البرادة</h3>
+        <p>المبارد وعمليات البرادة</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('measuring')">
+        <span class="section-icon">📏</span>
+        <h3>القياس</h3>
+        <p>تقنيات القياس والورنية والمقاييس</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+    </div>
+    
+    <div class="summary-card">
+      <h3>📊 ملخص الأداء السابق</h3>
+      <div id="previousSummary">
+        <p style="color: var(--text-dim); text-align: center; padding: 20px;">لم تبدأ أي اختبار بعد. اختر قسماً للبدء!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="quiz-screen">
+    <div class="quiz-header">
+      <div class="quiz-title" id="quizTitle">القسم</div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">السؤال 1 من 60</div>
+      </div>
+      <button class="btn btn-exit" onclick="confirmExit()">🚪 انسحاب</button>
+    </div>
+    
+    <div class="question-card">
+      <div class="question-number" id="questionNumber">السؤال 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+    
+    <div class="nav-buttons">
+      <button class="btn btn-nav" id="prevBtn" onclick="prevQuestion()">→ السابق</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">التالي ←</button>
+    </div>
+  </div>
+
+  <div id="resultsScreen" class="results-screen">
+    <div class="results-card">
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-value" id="scoreValue">0%</div>
+        <div class="score-label">النتيجة</div>
+      </div>
+      <h2 class="results-title" id="resultsTitle">أحسنت!</h2>
+      <p id="resultsMessage" style="color: var(--text-dim); margin-top: 10px;"></p>
+      
+      <div class="results-details">
+        <div class="detail-box">
+          <strong id="correctCount">0</strong>
+          <span>إجابات صحيحة</span>
+        </div>
+        <div class="detail-box">
+          <strong id="wrongCount" style="color: var(--danger);">0</strong>
+          <span>إجابات خاطئة</span>
+        </div>
+        <div class="detail-box">
+          <strong id="answeredCount">0</strong>
+          <span>أسئلة تمت الإجابة عليها</span>
+        </div>
+        <div class="detail-box">
+          <strong id="totalQuestions">0</strong>
+          <span>إجمالي الأسئلة</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="summary-card">
+      <h3>📋 ملخص جميع الأقسام</h3>
+      <div id="allSectionsSummary"></div>
+    </div>
+    
+    <div class="action-buttons">
+      <button class="btn btn-primary" onclick="goHome()">🏠 العودة للرئيسية</button>
+      <button class="btn btn-review" id="reviewBtn" onclick="showReview()">🔍 مراجعة الأخطاء</button>
+      <button class="btn btn-nav" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+    </div>
+  </div>
+
+  <!-- =================== شاشة مراجعة الأخطاء =================== -->
+  <div id="reviewScreen" class="review-screen">
+    <div class="review-header">
+      <h2>🔍 مراجعة الإجابات الخاطئة</h2>
+      <p id="reviewSubtitle">راجع أخطاءك لتتعلم منها وتحسن أدائك</p>
+      <div class="review-stats">
+        <div class="review-stat">
+          <strong id="totalMistakes">0</strong>
+          <span>إجمالي الأخطاء</span>
+        </div>
+        <div class="review-stat">
+          <strong id="unansweredCount">0</strong>
+          <span>أسئلة لم تُجب</span>
+        </div>
+      </div>
+    </div>
+    
+    <div id="mistakesContainer"></div>
+    
+    <div class="review-actions">
+      <button class="btn btn-primary" onclick="backToResults()">📊 العودة للنتائج</button>
+      <button class="btn btn-nav" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+      <button class="btn btn-nav" onclick="goHome()">🏠 الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="exitModal">
+  <div class="modal-content">
+    <h3>⚠️ تأكيد الانسحاب</h3>
+    <p>هل تريد الانسحاب من الاختبار؟ سيتم حساب درجتك بناءً على الأسئلة التي أتممتها.</p>
+    <div class="modal-buttons">
+      <button class="btn btn-exit" onclick="exitQuiz()">نعم، انسحب</button>
+      <button class="btn btn-nav" onclick="closeModal()">لا، أكمل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =================== بنك الأسئلة ===================
+
+const questions = {
+  drilling: [
+    {q: "ما هو الحفر؟", o: ["A process to polish surfaces", "A metal cutting process to make circular holes", "A welding technique", "A measurement method"], a: 1},
+    {q: "ما هي ماكينة الحفر؟", o: ["A manual tool for cutting", "A type of welding machine", "A machine that holds the drill in its spindle, rotating at high speed", "A measuring device"], a: 2},
+    {q: "ما هي أنواع ماكينات الحفر الأربعة؟", o: ["Lathe, mill, drill, grinder", "CNC, manual, automatic, semi", "Horizontal, vertical, angle, flat", "Portable, bench, radial and pillar"], a: 3},
+    {q: "ما هي العمليات الأربع التي تُنفذ على ماكينة الحفر؟", o: ["Cutting, welding, polishing, painting", "Drilling, reaming, countersinking and tapping", "Turning, milling, shaping, planning", "Grinding, honing, lapping, finishing"], a: 1},
+    {q: "ما الحركات التي تقوم بها الأداة أثناء الحفر؟", o: ["Only rotary motion", "Only linear motion", "Oscillating motion", "A circular cutting movement and a feed movement in a straight line"], a: 3},
+    {q: "أي حركة تُنشئ قوة القطع؟", o: ["The feed movement", "The cooling movement", "The return movement", "The circular cutting movement"], a: 3},
+    {q: "ما الذي يجعل قواطع الأداة تخترق المادة؟", o: ["The coolant pressure", "The spindle weight", "The feed force", "The cutting speed"], a: 2},
+    {q: "على ماذا تعتمد سرعة القطع v_c؟", o: ["Only the material", "Drill type, material, and required work quality", "Only the machine", "Only the operator"], a: 1},
+    {q: "لماذا تعتبر سرعة القطع مهمة؟", o: ["It affects the color of the hole", "It changes the machine weight", "It determines the room temperature", "It has a considerable influence on the service life of the tool"], a: 3},
+    {q: "كيف يمكن تحديد السرعة الدورانية n؟", o: ["Only by guessing", "By weighing the drill", "From speed diagrams, or calculated from v_c and drill diameter d", "By measuring the room"], a: 2},
+    {q: "ما هي سرعة القطع للصلب ذو R_m ≤ 600 N/mm²؟", o: ["10 m/min", "100 m/min", "5 m/min", "40 m/min"], a: 3},
+    {q: "ما هي المادة ذات أقل سرعة قطع في الجدول؟", o: ["Aluminium at 45 m/min", "Thermoplastics at 50 m/min", "Stainless steel (R_m ≥ 800 N/mm²) at 12 m/min", "Copper at 30 m/min"], a: 2},
+    {q: "ما هي المادة ذات أعلى سرعة قطع في الجدول؟", o: ["Stainless steel at 12 m/min", "Cast iron at 15 m/min", "Brass at 20 m/min", "Thermoplastics at 50 m/min"], a: 3},
+    {q: "كيف تتغير سرعة القطع بزيادة مقاومة الصلب؟", o: ["It increases", "It stays constant", "It decreases: 40, 30, 20 m/min", "It doubles"], a: 2},
+    {q: "كيف يتغير التقدم f مع قطر المثقاب؟", o: ["The feed decreases", "The feed stays constant", "The feed becomes zero", "The feed increases with the drill diameter"], a: 3},
+    {q: "ما هو سائل التبريد المستخدم لللدائن الحرارية؟", o: ["Water only", "Oil only", "Dry (no coolant)", "Emulsion only"], a: 2},
+    {q: "ما هو سائل التبريد المستخدم للحديد الزهر؟", o: ["Only oil", "Only water", "No coolant allowed", "Emulsion or dry"], a: 3},
+    {q: "ما هي أداة الحفر الأكثر استخداماً؟", o: ["The flat drill", "The twist drill", "The indexable drill", "The spade drill"], a: 1},
+    {q: "ما هي حدود استخدام المثقاب اللولبي؟", o: ["Any diameter", "Only 1 mm", "Only for wood", "Diameters up to 20 mm and depths up to 5 times the diameter"], a: 3},
+    {q: "ما هي الأجزاء الرئيسية للمثقاب اللولبي؟", o: ["Only a handle", "Only a blade", "A shaft and a cutting section with a drill point", "A motor and a switch"], a: 2},
+    {q: "ما هو الشكل الأساسي لحد قطع المثقاب؟", o: ["The sphere", "The wedge", "The cube", "The cylinder"], a: 1},
+    {q: "ما الذي يُشكل حدي القطع الرئيسي والثانوي؟", o: ["A single flat surface", "The handle", "Two opposing helical chip grooves", "The motor"], a: 2},
+    {q: "ما هو الغرض من المخروط البسيط للمثقاب؟", o: ["It increases the weight", "It decreases the friction of the guide chamfer in the drill hole", "It changes the color", "It makes the drill longer"], a: 1},
+    {q: "ما الذي يحدد زاوية الكسب γf؟", o: ["The operator's choice", "The shape and gradient of the helical groove", "The room temperature", "The machine brand"], a: 1},
+    {q: "كيف تتغير زاوية الكسب على طول حد القطع؟", o: ["It stays constant", "It increases", "It becomes zero", "It decreases from periphery to the centre, and is negative at the chisel edge"], a: 3},
+    {q: "ما هي زاوية الكسب الجانبية؟", o: ["The main cutting angle", "The clearance angle", "A secondary characteristic for the actual rake angle", "The point angle"], a: 2},
+    {q: "ما هي قيمة زاوية الكسب الجانبية عند المحيط؟", o: ["Zero degrees", "Ninety degrees", "One hundred eighty degrees", "Equivalent to the helix angle"], a: 3},
+    {q: "ما هو نوع المثقاب N المستخدم له؟", o: ["Only for aluminium", "Only for wood", "Universal use for steels up to R_m = 1000 N/mm²", "Only for plastic"], a: 2},
+    {q: "ما هو نوع المثقاب H المستخدم له؟", o: ["Hard steels", "Titanium", "Diamond", "Brittle, short-chipping non-ferrous metals and plastics"], a: 3},
+    {q: "ما هو نوع المثقاب W المستخدم له؟", o: ["Soft, long-chipping non-ferrous metals and plastics", "Hardened steel", "Cast iron only", "Ceramics"], a: 0},
+    {q: "ما هي زاوية اللولب لنوع المثقاب N؟", o: ["10°–15°", "30°–40°", "50°–60°", "70°–80°"], a: 1},
+    {q: "ما هي زاوية الرأس لنوع المثقاب N؟", o: ["90°", "118°", "130°", "60°"], a: 1},
+    {q: "ما هي زاوية اللولب لنوع المثقاب H؟", o: ["30°–40°", "40°–47°", "13°–19°", "50°–60°"], a: 2},
+    {q: "ما هي زاوية الرأس لنوع المثقاب H؟", o: ["118°", "90°", "130°", "150°"], a: 0},
+    {q: "ما هي زاوية اللولب لنوع المثقاب W؟", o: ["13°–19°", "30°–40°", "40°–47°", "5°–10°"], a: 2},
+    {q: "ما هي زاوية الرأس لنوع المثقاب W؟", o: ["118°", "90°", "60°", "130°"], a: 3},
+    {q: "أي نوع مثقاب تختار لسبيكة ألومنيوم؟", o: ["Type H", "Type N", "Type W", "Any type"], a: 2},
+    {q: "لماذا نختار النوع W للألومنيوم؟", o: ["Because it is the cheapest", "Because aluminium alloys are soft, long-chipping non-ferrous metals", "Because it is the shortest", "Because it is the heaviest"], a: 1},
+    {q: "ما هو الشيوكة (Countersinking)؟", o: ["A drilling operation", "A welding process", "An operation of making the end of a hole into a conical shape", "A measuring technique"], a: 2},
+    {q: "ما سرعة القطع المستخدمة في الشيوكة مقارنة بالحفر؟", o: ["Double the drilling speed", "Same as drilling", "Half of the cutting speed of drilling", "Ten times drilling speed"], a: 2},
+    {q: "ما معدل التقدم المستخدم في الشيوكة؟", o: ["Same as drilling", "Double drilling feed", "Up to 50% less than for drilling", "Zero feed"], a: 2},
+    {q: "كيف تختلف أدوات الشيوكة عن المثاقب؟", o: ["They are longer", "They have a smaller clearance angle and a larger flank", "They are heavier", "They have no cutting edges"], a: 1},
+    {q: "لماذا يهم تصميم أداة الشيوكة بهذا الشكل؟", o: ["To make it look nice", "To reduce weight", "To increase speed", "The countersink supports itself on the cut surface, preventing chatter marks"], a: 3},
+    {q: "كيف تُنتج الخيوط الداخلية يدوياً؟", o: ["Using drills", "Using screw taps", "Using hammers", "Using files"], a: 1},
+    {q: "ما الحركات التي يقوم بها الصنبور؟", o: ["Only cutting", "Only feed", "Both the cutting and the feed movement", "No movement"], a: 2},
+    {q: "ما الذي يحدد معدل تقدم الصنبور؟", o: ["The operator", "The thread pitch", "The machine", "The room temperature"], a: 1},
+    {q: "أي جزء من الصنبور مسؤول عن القطع؟", o: ["The shank", "The square", "The handle", "The conical chamfer"], a: 3},
+    {q: "كم دورة من الصنبور تقطع الخيط؟", o: ["Only one turn", "One hundred turns", "First two to eight turns depending on chamfer angle", "Zero turns"], a: 2},
+    {q: "ما وظيفة جزء التوجيه في الصنبور؟", o: ["It cuts the material", "It guides the screw tap into the threads just formed", "It cools the tool", "It measures the depth"], a: 1},
+    {q: "كيف تختلف صنابير المواد الطويلة اللينة؟", o: ["They are shorter", "They have no grooves", "They are heavier", "They have larger rake angles and chip grooves"], a: 3},
+    {q: "مم تتكون طقم الصنبور اليدوي ثلاثي القطع؟", o: ["Three identical cutters", "Initial, middle and finishing cutters", "One cutter only", "Five cutters"], a: 1},
+    {q: "متى يُستخدم طقم الصنبور ثلاثي القطع؟", o: ["Only for wood", "Only for plastic", "For threads in blind holes or long through holes", "Never"], a: 2},
+    {q: "مم يتكون طقم الصنبور ثنائي القطع؟", o: ["Three cutters", "Four cutters", "Initial and finishing cutter only", "Five cutters"], a: 2},
+    {q: "متى يُستخدم طقم الصنبور ثنائي القطع؟", o: ["For all threads", "For wood only", "For plastic only", "For fine threads and Whitworth pipe threads"], a: 3},
+    {q: "احسب n لمثقاب قطره 10 mm بسرعة 40 m/min", o: ["≈ 500 min⁻¹", "≈ 1,273 min⁻¹", "≈ 2,000 min⁻¹", "≈ 100 min⁻¹"], a: 1},
+    {q: "احسب n لمثقاب قطره 12 mm بسرعة 30 m/min", o: ["≈ 1,000 min⁻¹", "≈ 500 min⁻¹", "≈ 2,000 min⁻¹", "≈ 796 min⁻¹"], a: 3},
+    {q: "مثقاب قطره 8 mm يدور بسرعة 1,000 min⁻¹، ما هي v_c؟", o: ["≈ 10 m/min", "≈ 50 m/min", "≈ 25.1 m/min", "≈ 100 m/min"], a: 2},
+    {q: "ما أقصى عمق حفر لمثقاب 12 mm؟", o: ["12 mm", "120 mm", "24 mm", "60 mm"], a: 3},
+    {q: "إذا كانت سرعة الحفر 30 m/min، فما سرعة الشيوكة؟", o: ["30 m/min", "15 m/min", "60 m/min", "7.5 m/min"], a: 1},
+    {q: "إذا كان تقدم الحفر 0.20 mm، فما أقل تقدم مسموح في الشيوكة؟", o: ["0.20 mm", "0.40 mm", "0.05 mm", "0.10 mm"], a: 3}
+  ],
+  
+  costs: [
+    {q: "ما هي تكاليف التصنيع؟", o: ["The costs of selling products", "The costs of advertising", "The costs necessary to convert raw materials into products", "The costs of transportation only"], a: 2},
+    {q: "لماذا يجب ربط جميع تكاليف التصنيع بالوحدات المنتجة؟", o: ["For internal use only", "For tax evasion", "For marketing purposes", "For external financial reporting (US GAAP)"], a: 3},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب أول)", o: ["To hide profits", "To know the costs required for the business in production", "To reduce quality", "To increase waste"], a: 1},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب ثاني)", o: ["To confuse customers", "To avoid taxes", "To use them in determining the cost of selling the product or setting its price", "To reduce sales"], a: 2},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب ثالث)", o: ["To increase losses", "To hide data", "To reduce production", "To determine whether a profit or a loss is achieved when the product is sold"], a: 3},
+    {q: "إلى كم فئة تقسم تكاليف التصنيع عادة؟", o: ["Two categories", "Three categories", "Four categories", "Five categories"], a: 1},
+    {q: "ما هي فئات تكاليف التصنيع الثلاث؟", o: ["Sales, marketing, and admin", "Rent, utilities, and taxes", "Only materials and labor", "Direct materials, direct labor, and factory overhead"], a: 3},
+    {q: "ما هي المواد المباشرة؟", o: ["Office supplies", "The cost of materials that become part of the finished product", "Cleaning materials", "Advertising materials"], a: 1},
+    {q: "ما مثال على المواد المباشرة؟", o: ["Office paper", "Wood in the manufacture of wooden furniture", "Cleaning soap", "Printer ink"], a: 1},
+    {q: "ما هو العمل المباشر؟", o: ["The CEO's salary", "The cost of wages of individuals physically involved in converting raw materials", "The accountant's salary", "The security guard's salary"], a: 1},
+    {q: "ما مثال على العمل المباشر؟", o: ["Manager's salary", "Receptionist's salary", "Cleaner's salary", "Wages of the person cutting wood and assemblers"], a: 3},
+    {q: "ما هي نفقات المصنع (التكاليف العامة)؟", o: ["Only raw materials", "Only wages", "All other costs incurred in manufacturing that cannot be directly traced to physical units", "Only rent"], a: 2},
+    {q: "ما مثال على نفقات المصنع؟", o: ["Wood for furniture", "Assembler's wages", "Sales commission", "Wages of inspector and depreciation of factory equipment"], a: 3},
+    {q: "بأي اسم آخر توصف نفقات المصنع؟", o: ["Direct costs", "Sales costs", "Indirect manufacturing costs", "Administrative costs"], a: 2},
+    {q: "صنف: الخشب في مصنع أثاث", o: ["Direct labor (DL)", "Overhead (OH)", "Direct materials (DM)", "None"], a: 2},
+    {q: "صنف: أجور عامل التجميع", o: ["Direct materials (DM)", "Overhead (OH)", "None", "Direct labor (DL)"], a: 3},
+    {q: "صنف: أجور مفتش الأثاث المكتمل", o: ["Direct labor (DL)", "Direct materials (DM)", "Overhead (OH)", "None"], a: 2},
+    {q: "صنف: إهلاك معدات المصنع", o: ["Direct labor (DL)", "Direct materials (DM)", "None", "Overhead (OH)"], a: 3},
+    {q: "لماذا تسمى نفقات المصنع تكلفة غير مباشرة؟", o: ["Because it is small", "Because it cannot be traced directly to physical units economically", "Because it is hidden", "Because it is optional"], a: 1},
+    {q: "ما معادلة حساب تكلفة التصنيع؟", o: ["MC = Sales - Profit", "MC = Price × Quantity", "MC = Assets - Liabilities", "MC = Labor + Materials + Overhead"], a: 3},
+    {q: "كيف تجد تكلفة التصنيع للوحدة؟", o: ["Multiply by two", "Add all expenses", "Subtract profit", "Divide total manufacturing cost by number of units produced"], a: 3},
+    {q: "العمل = 100,000، المواد = 75,000، النفقات = 200,000. احسب MC", o: ["175,000 EGP", "275,000 EGP", "375,000 EGP", "475,000 EGP"], a: 2},
+    {q: "إذا أنتج المصنع 1,000 وحدة، ما تكلفة الوحدة؟", o: ["100 EGP", "500 EGP", "375 EGP", "250 EGP"], a: 2},
+    {q: "ورشة أنفقت: عمل 50,000، مواد 30,000، نفقات 20,000، وأنتجت 500 وحدة. ما التكلفة الإجمالية؟", o: ["50,000 EGP", "150,000 EGP", "100,000 EGP", "200,000 EGP"], a: 2},
+    {q: "ما تكلفة الوحدة في السؤال السابق؟", o: ["100 EGP", "300 EGP", "500 EGP", "200 EGP"], a: 3},
+    {q: "إجمالي MC = 250,000، العمل = 80,000، النفقات = 100,000. ما تكلفة المواد؟", o: ["170,000 EGP", "30,000 EGP", "70,000 EGP", "100,000 EGP"], a: 2},
+    {q: "مصنع أنتج 400 وحدة بتكلفة 120,000 وباع كل وحدة بـ 350. ما تكلفة الوحدة؟", o: ["350 EGP", "400 EGP", "250 EGP", "300 EGP"], a: 3},
+    {q: "ما إجمالي المبيعات في السؤال السابق؟", o: ["120,000 EGP", "100,000 EGP", "160,000 EGP", "140,000 EGP"], a: 3},
+    {q: "ما الربح الإجمالي في السؤال السابق؟", o: ["10,000 EGP", "30,000 EGP", "0 EGP", "20,000 EGP"], a: 3},
+    {q: "ما الربح للوحدة في السؤال السابق؟", o: ["100 EGP", "350 EGP", "50 EGP", "300 EGP"], a: 2},
+    {q: "أين تُستخدم تكاليف الوحدة في القوائم المالية؟", o: ["Nowhere", "Only in tax returns", "Only in marketing", "To value inventory on balance sheet and COGS on income statement"], a: 3},
+    {q: "ما هو الميزانية العمومية؟", o: ["Income statement", "Balance sheet", "Cash flow", "Trial balance"], a: 1},
+    {q: "ما هو بيان الدخل؟", o: ["Balance sheet", "Cash flow", "Income statement", "Equity statement"], a: 2},
+    {q: "ما هي تكلفة البضاعة المباعة؟", o: ["Gross profit", "Net income", "Revenue", "Cost of goods sold"], a: 3},
+    {q: "إذا كانت التكلفة 500 والسعر 600، ما الربح؟", o: ["500", "600", "1100", "100"], a: 3},
+    {q: "إذا كانت التكلفة 500 والسعر 450، ماذا حدث؟", o: ["Profit of 50", "Break even", "Profit of 500", "Loss of 50"], a: 3},
+    {q: "ما هو US GAAP؟", o: ["A tax law", "A production method", "A marketing strategy", "US Generally Accepted Accounting Principles"], a: 3},
+    {q: "أي من التالي يعتبر مادة مباشرة في صناعة السيارات؟", o: ["Factory electricity", "Supervisor salary", "Steel body panels", "Office rent"], a: 2},
+    {q: "أي من التالي يعتبر عملاً مباشراً؟", o: ["CEO salary", "Security wages", "Accountant salary", "Assembly line worker wages"], a: 3},
+    {q: "أي من التالي يعتبر تكلفة عامة؟", o: ["Raw steel", "Assembly wages", "Sales commission", "Factory depreciation"], a: 3},
+    {q: "إذا كان MC = 1,000,000 وعدد الوحدات 10,000، ما تكلفة الوحدة؟", o: ["1,000", "10,000", "10", "100"], a: 3},
+    {q: "ما الذي لا يُعتبر تكلفة تصنيع؟", o: ["Raw materials", "Factory labor", "Marketing expenses", "Factory overhead"], a: 2},
+    {q: "ما الذي يُعتبر تكلفة فترة وليس تكلفة منتج؟", o: ["Direct materials", "Direct labor", "Factory overhead", "Administrative salaries"], a: 3},
+    {q: "كيف نحسب إجمالي الربح؟", o: ["Sales + Expenses", "Assets - Liabilities", "Revenue + Costs", "Sales - Cost of goods sold"], a: 3},
+    {q: "كيف نحسب صافي الدخل؟", o: ["Sales - Materials only", "Revenue × 2", "Costs + Profit", "Gross profit - All expenses - Taxes"], a: 3},
+    {q: "ما هي تكلفة المخزون؟", o: ["Only materials", "Only labor", "Selling price", "All manufacturing costs attached to unsold units"], a: 3},
+    {q: "ما هي المواد غير المباشرة؟", o: ["Main raw materials", "Finished products", "Materials that cannot be traced to specific units", "Sold goods"], a: 2},
+    {q: "ما مثال على المواد غير المباشرة؟", o: ["Steel for car body", "Wood for furniture", "Fabric for shirts", "Lubricants for machines"], a: 3},
+    {q: "ما هي العمالة غير المباشرة؟", o: ["Assembly workers", "Machine operators", "Labor that cannot be traced to specific units", "Welders"], a: 2},
+    {q: "ما مثال على العمالة غير المباشرة؟", o: ["Assembly worker wages", "Welder wages", "Cutter wages", "Maintenance worker wages"], a: 3},
+    {q: "ما هي التكلفة الأساسية؟", o: ["Only materials", "Only labor", "Overhead only", "Direct materials + Direct labor"], a: 3},
+    {q: "ما هي تكلفة التحويل؟", o: ["Materials + Labor", "Only overhead", "Only materials", "Direct labor + Overhead"], a: 3},
+    {q: "إذا كانت DM = 50, DL = 30, OH = 20، ما التكلفة الأساسية؟", o: ["50", "30", "80", "100"], a: 2},
+    {q: "ما هي تكلفة التحويل في السؤال السابق؟", o: ["80", "100", "30", "50"], a: 3},
+    {q: "ما هي تكلفة البضاعة المتاحة للبيع؟", o: ["Only sales", "Only materials", "Only labor", "Beginning inventory + Cost of goods manufactured"], a: 3},
+    {q: "كيف نحسب تكلفة البضاعة المصنوعة؟", o: ["Only materials", "Only labor", "Sales - Profit", "DM used + DL + OH applied + Beginning WIP - Ending WIP"], a: 3},
+    {q: "ما هو عمل قيد التنفيذ (WIP)؟", o: ["Finished goods", "Raw materials", "Sold goods", "Partially completed goods"], a: 3},
+    {q: "ما هو المخزون النهائي؟", o: ["Raw materials", "WIP", "Scrap", "Finished goods ready for sale"], a: 3},
+    {q: "ما هو الهدف من حساب تكلفة الوحدة؟", o: ["Only for tax", "Only for marketing", "All of the above (valuation, pricing, profit analysis)", "Only for managers"], a: 2},
+    {q: "إذا زادت النفقات العامة، ماذا يحدث لتكلفة الوحدة؟", o: ["It decreases", "It stays same", "It becomes zero", "It increases"], a: 3}
+  ],
+  
+  forming: [
+    {q: "ما هو التشكيل (Forming)؟", o: ["Cutting material", "Making a workpiece by plastic deformation of an initial part", "Welding pieces", "Painting surfaces"], a: 1},
+    {q: "لماذا التشكيل أرخص من القطع في كثير من الأشكال؟", o: ["Forming is always slower", "Forming uses more material", "Many shapes are cheaper to form than to machine", "Forming needs more workers"], a: 2},
+    {q: "في أي نطاق يحدث التشكيل؟", o: ["In the elastic range only", "Strictly within the plastic range between yield and tensile strength", "Beyond tensile strength", "At zero stress"], a: 1},
+    {q: "ما هي المواد القابلة للتشكيل فقط؟", o: ["Brittle materials only", "Hard materials only", "Tough, ductile materials", "Ceramics only"], a: 2},
+    {q: "ماذا يعني الاستطالة البلاستيكية العالية؟", o: ["Impossible to form", "High cracking tendency", "Easy forming with little springback", "High hardness"], a: 2},
+    {q: "ما مثال على سبائك الألومنيوم القابلة للتشكيل؟", o: ["Cast iron", "EN-AW-AlMn1", "Hardened steel", "Ceramic"], a: 1},
+    {q: "ما هو Re في مخطط الإجهاد-الانفعال؟", o: ["Tensile strength", "Yield point", "Elastic limit", "Breaking point"], a: 1},
+    {q: "ما هو Rm في مخطط الإجهاد-الانفعال؟", o: ["Yield point", "Elastic limit", "Compression strength", "Tensile strength"], a: 3},
+    {q: "متى يحدث التشكيل على البارد؟", o: ["Above recrystallization temperature", "At room temperature", "At 1000°C", "At melting point"], a: 1},
+    {q: "ما الذي يحدث للمادة أثناء التشكيل على البارد؟", o: ["Material melts", "Material becomes softer", "Material hardens and embrittles", "Material evaporates"], a: 2},
+    {q: "ماذا نحتاج لمنع التشقق في التشكيل البارد؟", o: ["More force only", "Cooling with water", "Intermediate annealing", "Painting"], a: 2},
+    {q: "متى يحدث التشكيل على الساخن؟", o: ["At room temperature", "Below zero", "Above recrystallization temperature", "At freezing point"], a: 2},
+    {q: "ما ميزة التشكيل على الساخن؟", o: ["Higher force needed", "More cracking", "Lower deformation force required", "More embrittlement"], a: 2},
+    {q: "ما دورة التشكيل البارد؟", o: ["Only one step", "Heating only", "Cooling only", "Raw part → Cold forming → Strain hardening → Intermediate annealing → Finished part"], a: 3},
+    {q: "ما هو التصلب بالانفعال (Strain hardening)؟", o: ["Material melts", "Material becomes softer", "Material becomes harder and brittle during cold work", "Material evaporates"], a: 2},
+    {q: "ماذا يفعل التلدين (Annealing)؟", o: ["Increases hardness", "Makes material brittle", "Removes hardening and embrittlement", "Melts the metal"], a: 2},
+    {q: "ماذا يحدث للألياف الخارجية أثناء الانحناء؟", o: ["They are compressed", "They stay unchanged", "They break", "They are stretched (tension)"], a: 3},
+    {q: "ماذا يحدث للألياف الداخلية أثناء الانحناء؟", o: ["They are stretched", "They stay unchanged", "They are compressed", "They evaporate"], a: 2},
+    {q: "ما هو المحور المتعادل (Neutral axis)؟", o: ["The outer layer", "The inner layer", "The layer that keeps its length unchanged", "The surface layer"], a: 2},
+    {q: "ما هو الطول الفعلي (Effective length)؟", o: ["Length of outer fibres", "Length of inner fibres", "Total width", "Length of the neutral axis"], a: 3},
+    {q: "ماذا يحدث للمحور المتعادل في الأنصاف الكبيرة؟", o: ["It shifts outward", "It disappears", "It breaks", "Forces are balanced, neutral axis remains in the center"], a: 3},
+    {q: "ماذا يحدث للمحور المتعادل في الأنصاف الصغيرة؟", o: ["It stays in the center", "It moves outward", "Neutral axis displaces inward, away from the middle", "It disappears"], a: 2},
+    {q: "لماذا يتحرك المحور المتعادل في الأنصاف الصغيرة؟", o: ["Inside stretches more", "No reason", "Temperature effect", "Outside stretches more than inside compresses"], a: 3},
+    {q: "ما هو عامل التعويض v؟", o: ["A type of tool", "A material property", "Mathematical compensation factor for shifted neutral axis", "A temperature value"], a: 2},
+    {q: "متى يكون المحور المتعادل في المركز؟", o: ["Small radius (r ≤ 5s)", "Zero radius", "Large radius (r > 5s)", "Any radius"], a: 2},
+    {q: "كيف نحسب الطول الفعلي للأنصاف الكبيرة؟", o: ["L = L₁ × L₂", "L = L₁ + L₂ + L₃ + ... + Lₙ (sum of all straight and curved lengths)", "L = L₁ - L₂", "L = L₁ / L₂"], a: 1},
+    {q: "ما هو الانحناء الحر (Free bending)؟", o: ["Sheet clamped between beams", "Punch matches die shape perfectly", "Punch forces material into a die supported at two points", "Sheet heated first"], a: 2},
+    {q: "ما الذي يحدد نصف قطر الانحناء في الانحناء الحر؟", o: ["Punch color", "Room temperature", "Operator skill", "Die opening width (W)"], a: 3},
+    {q: "ما هو الانحناء بالقالب (Die bending)؟", o: ["Free bending", "Swing folding", "Hot forming", "Punch forces sheet to match the die shape perfectly (V or U bending)"], a: 3},
+    {q: "ما ميزة الانحناء بالقالب؟", o: ["Lower accuracy", "Slower process", "More expensive tools", "Higher accuracy than free bending"], a: 3},
+    {q: "ما هو الطي التأرجحي (Swing folding)؟", o: ["Punch into die", "Free bending", "Sheet clamped between upper/lower beams, pivoting beam rotates metal", "Hot forming"], a: 2},
+    {q: "ما هي استخدامات الطي التأرجحي؟", o: ["Thick plates only", "Hot metals only", "Large structures", "Short legs, delicate/coated surfaces (no scratches)"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل للإنتاج الكمي؟", o: ["Free bending", "Swing folding", "Hand bending", "Die bending"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل للأسطح المطلية؟", o: ["Die bending", "Free bending", "Hammer bending", "Swing folding"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل لزوايا متعددة بدون تغيير الأدوات؟", o: ["Die bending", "Swing folding", "Free bending", "Press bending"], a: 2},
+    {q: "ما معادلة حساب الطول الفعلي لزاوية 90°؟", o: ["L = l₁ × l₂", "L = l₁ + l₂ + l₃ + ... + lₙ − n·v", "L = l₁ + v", "L = n × v"], a: 1},
+    {q: "في معادلة الانحناء، ما هو n؟", o: ["Sheet thickness", "Bend radius", "Material type", "Number of bends"], a: 3},
+    {q: "في معادلة الانحناء، ما هو v؟", o: ["Sheet thickness", "Bend radius", "Bend allowance (compensation factor)", "Number of bends"], a: 2},
+    {q: "على ماذا تعتمد قيمة v؟", o: ["Only material type", "Only temperature", "Only operator", "Bending radius (r) and sheet thickness (s)"], a: 3},
+    {q: "ما قيمة v تقريباً لـ s=1 mm, r=1 mm في انحناء 90°؟", o: ["0.5 mm", "5.0 mm", "1.9 mm", "10 mm"], a: 2},
+    {q: "ما قيمة v لـ s=2 mm, r=4 mm في انحناء 90°؟", o: ["1.0 mm", "10 mm", "0.5 mm", "4.5 mm"], a: 3},
+    {q: "أجزاء: 40, 60, 30 mm، انحناءان 90° مع v₁=1.9 و v₂=2.1. ما L؟", o: ["130 mm", "100 mm", "126 mm", "150 mm"], a: 2},
+    {q: "إذا كانت a=25, b=20, c=15، v=4.5، n=2، ما L؟", o: ["60 mm", "45 mm", "70 mm", "51 mm"], a: 3},
+    {q: "كيف نحسب طول القوس l₂ من القطر d والزاوية α؟", o: ["l₂ = d × α", "l₂ = π·d·α / 360", "l₂ = π·d·α", "l₂ = α / 360"], a: 1},
+    {q: "إذا كان d=114 mm, α=150°، ما طول القوس؟", o: ["≈ 100 mm", "≈ 200 mm", "≈ 50 mm", "≈ 149 mm"], a: 3},
+    {q: "ما هو معامل التصحيح k؟", o: ["A type of tool", "A material", "Corrects v for the ratio r/s", "A temperature"], a: 2},
+    {q: "ما معادلة k؟", o: ["k = r × s", "k = 0.65 + 0.5·log₁₀(r/s)", "k = r / s", "k = r + s"], a: 1},
+    {q: "ما قيمة k عندما r/s = 1؟", o: ["1.0", "0.5", "2.0", "0.65"], a: 3},
+    {q: "ما قيمة k عندما r/s = 4؟", o: ["0.65", "1.5", "0.5", "0.95"], a: 3},
+    {q: "ما قيمة k عندما r/s > 5؟", o: ["1.0", "2.0", "0.5 (simple formula)", "0.0"], a: 2},
+    {q: "ما هي β في معادلات الانحناء؟", o: ["Bend radius", "Sheet thickness", "Material type", "Aperture (opening) angle"], a: 3},
+    {q: "ما معادلة v لـ β من 0° إلى 90°؟", o: ["v = r × s", "v = 2(r+s) − [π·(180°−β)/180°]·(r + s·k/2)", "v = β × k", "v = 0"], a: 1},
+    {q: "ماذا يحدث لـ v عندما β > 165°؟", o: ["v becomes very large", "v = 100", "v = infinity", "v ≈ 0 (negligible)"], a: 3},
+    {q: "ما نوع المواد المثالية للانحناء مع ارتداد قليل؟", o: ["Brittle materials", "Hardened steel", "Plain carbon steels and aluminium alloys with high plastic elongation", "Ceramics"], a: 2},
+    {q: "ما هو الارتداد (Springback)؟", o: ["A type of tool", "A heating process", "The elastic recovery of the material after bending", "A cutting method"], a: 2},
+    {q: "أي المواد لديها ارتداد أقل؟", o: ["Brittle materials", "Hard materials", "Materials with high plastic elongation", "Ceramics"], a: 2},
+    {q: "ما الذي يدعم الصفيحة في الانحناء الحر؟", o: ["One point only", "The die supports at two points", "No support", "Magnetic field"], a: 1},
+    {q: "ما الذي يُسبب التشوه الدائم في الانحناء بالقالب؟", o: ["Heating only", "Cooling only", "Gravity", "Punch forces sheet to match die shape"], a: 3},
+    {q: "ما الذي يدور في الطي التأرجحي؟", o: ["The sheet rotates alone", "The die rotates", "Nothing rotates", "The pivoting bending beam rotates the sheet around the profile"], a: 3},
+    {q: "ما هي درجة حرارة إعادة التبلور؟", o: ["Room temperature", "The temperature above which hot forming occurs", "Zero degrees", "Melting point"], a: 1},
+    {q: "ما الفرق الرئيسي بين التشكيل البارد والساخن؟", o: ["No difference", "Cold is always better", "Hot is always better", "Cold: room temp, hardening; Hot: above recrystallization, lower force"], a: 3}
+  ],
+  materials: [
+    {q: "ما هي الفئات الرئيسية الثلاث للمواد الهندسية؟", o: ["Tension pulls the body outward; compression pushes it inward", "Mass of a body divided by its volume", "Metals, non-metals and composite materials", "The ability of a material to conduct heat"], a: 2},
+    {q: "المعادن الحديدية (Ferrous) أساسها عنصر...؟", o: ["N/mm²", "Hardened steel", "Plastic and ceramics", "Iron"], a: 3},
+    {q: "أي مما يلي مثالان على المعادن الحديدية؟", o: ["Steel and cast iron", "Castable into complex shapes and good vibration damping", "Heavy metals and light metals", "The ability of a material to conduct heat"], a: 0},
+    {q: "إلى ماذا تنقسم المعادن غير الحديدية؟", o: ["Heavy metals and light metals", "Surface hardness higher than the material being drilled", "Fulfill the function, be economical and not burden the environment", "A lateral force that causes the body to bend"], a: 0},
+    {q: "ما الكثافة الفاصلة بين المعادن الثقيلة والخفيفة؟", o: ["7.8 kg/dm³", "Tungsten (19.3 kg/dm³)", "Re = Fe / S0", "5 kg/dm³"], a: 3},
+    {q: "أي مما يلي مثالان على المعادن الثقيلة؟", o: ["Iron", "Copper and lead", "Granite", "Plastic and ceramics"], a: 1},
+    {q: "أي مما يلي معادن خفيفة؟", o: ["Aluminum, magnesium and titanium", "Cast parts shrink when cooling, so the mold dimensions are increased", "Tungsten (3387 °C versus 232 °C for tin)", "The ability of a material to conduct electric current"], a: 0},
+    {q: "أين يكثر استخدام المعادن الخفيفة؟", o: ["Components of cars and aircraft", "Notch toughness in joules by the V-notch impact test", "High tensile strength (Rm) to transmit rotation without plastic deformation", "Aluminum, magnesium and titanium"], a: 0},
+    {q: "إلى ماذا تنقسم المواد غير المعدنية؟", o: ["The ability of a material to conduct heat", "Tension pulls the body outward; compression pushes it inward", "Notch toughness in joules by the V-notch impact test", "Natural materials and man-made materials"], a: 3},
+    {q: "ما مثال المادة الطبيعية المستخدمة كبلاطة لمناضد المختبرات؟", o: ["Plastic and ceramics", "Granite", "Iron", "N/mm²"], a: 1},
+    {q: "أي مما يلي مواد صناعية غير معدنية؟", o: ["Plastic, glass and ceramics", "It extends component life and keeps the machine accurate", "The ability of a material to conduct electric current", "Forces that twist the body about an axis"], a: 0},
+    {q: "ما المقصود بالمواد المركبة (Composite)؟", o: ["Materials that combine the properties of more than one material", "Tungsten (3387 °C versus 232 °C for tin)", "Re ≈ 235 N/mm² and Rm ≈ 360 N/mm²", "A lateral force that causes the body to bend"], a: 0},
+    {q: "لماذا يُستخدم الصلب في المسامير والصواميل وعجلات التروس؟", o: ["Surface hardness higher than the material being drilled", "A lateral force that causes the body to bend", "It is a high-strength material that absorbs and transmits large forces", "The ability of a material to conduct electric current"], a: 2},
+    {q: "لماذا يُستخدم حديد الزهر في الحاويات والعلب والأغطية؟", o: ["Steel and cast iron", "Metals, non-metals and composite materials", "Mass of a body divided by its volume", "It is easily cast into complex shapes that are hard to form otherwise"], a: 3},
+    {q: "ما تعريف الكثافة؟", o: ["The body returns to its original shape after the force is removed", "The body stays permanently deformed after the load is removed", "Mass of a body divided by its volume", "The spindle while transmitting rotation"], a: 2},
+    {q: "ما قيمة كثافة الماء؟", o: ["5 kg/dm³", "7.8 kg/dm³", "1536 °C", "1.0 kg/dm³"], a: 3},
+    {q: "ما قيمة كثافة الصلب تقريباً؟", o: ["Re = Fe / S0", "Tungsten (19.3 kg/dm³)", "5 kg/dm³", "7.8 kg/dm³"], a: 3},
+    {q: "أي المواد المذكورة لها أعلى كثافة؟", o: ["Tungsten (19.3 kg/dm³)", "Re = Fe / S0", "7.8 kg/dm³", "5 kg/dm³"], a: 0},
+    {q: "ما تعريف درجة الانصهار؟", o: ["Materials that combine the properties of more than one material", "The spindle while transmitting rotation", "High tensile strength (Rm) to transmit rotation without plastic deformation", "The temperature at which a material starts to melt"], a: 3},
+    {q: "ما الفرق بين انصهار المعادن النقية والسبائك؟", o: ["Tension pulls the body outward; compression pushes it inward", "Pure metals have a specific melting point; alloys melt over a temperature range", "The ability of a material to conduct heat", "It is a high-strength material that absorbs and transmits large forces"], a: 1},
+    {q: "ما درجة انصهار الحديد النقي تقريباً؟", o: ["1.0 kg/dm³", "5 kg/dm³", "1536 °C", "Re = Fe / S0"], a: 2},
+    {q: "أيهما أعلى درجة انصهار: القصدير أم التنجستن؟", o: ["Tungsten (3387 °C versus 232 °C for tin)", "Castable into complex shapes and good vibration damping", "No, it is a property of the whole system", "Elasticity combined with the strength of the steel wires"], a: 0},
+    {q: "ما تعريف الموصلية الكهربائية؟", o: ["Heavy metals and light metals", "Two forces pushing in opposite directions on adjacent planes of the body", "The ability of a material to conduct electric current", "Tension, compression, bending, shear, torsion and buckling"], a: 2},
+    {q: "أي مادتين تُعدان عازلتين كهربائياً؟", o: ["Copper and lead", "Granite", "N/mm²", "Plastic and ceramics"], a: 3},
+    {q: "ما تعريف الموصلية الحرارية؟", o: ["Elasticity combined with the strength of the steel wires", "The ability of a material to conduct heat", "A lateral force that causes the body to bend", "The material breaks into pieces under impact without noticeable plastic deformation"], a: 1},
+    {q: "أي المواد التالية ذات توصيل حراري منخفض؟", o: ["Steel and cast iron", "Plastic, glass and air", "Castable into complex shapes and good vibration damping", "The maximum stress the material can bear before failure"], a: 1},
+    {q: "ما تعريف التمدد الحراري الخطي؟", o: ["The change in length of a 1 m long body caused by a temperature change", "Natural materials and man-made materials", "A sudden lateral deflection of a slender member under compressive load", "Notch toughness in joules by the V-notch impact test"], a: 0},
+    {q: "لماذا يُراعى التمدد الحراري عند تصميم قوالب الصب؟", o: ["Fulfill the function, be economical and not burden the environment", "Pure metals have a specific melting point; alloys melt over a temperature range", "It is a high-strength material that absorbs and transmits large forces", "Cast parts shrink when cooling, so the mold dimensions are increased"], a: 3},
+    {q: "ما تعريف التشوه المرن؟", o: ["The body returns to its original shape after the force is removed", "Cast parts shrink when cooling, so the mold dimensions are increased", "The temperature at which a material starts to melt", "Aluminum, magnesium and titanium"], a: 0},
+    {q: "ما مثال التشوه المرن؟", o: ["Mass of a body divided by its volume", "Partial spring-back with permanent deformation under heavy load", "Surface hardness higher than the material being drilled", "Saw blade (spring steel)"], a: 3},
+    {q: "ما تعريف التشوه اللدن؟", o: ["The body stays permanently deformed after the load is removed", "Components of cars and aircraft", "Tension pulls the body outward; compression pushes it inward", "Lead bar or hot-forged iron"], a: 0},
+    {q: "ما مثال التشوه اللدن؟", o: ["Plastic, glass and air", "Notch toughness in joules by the V-notch impact test", "Partial spring-back with permanent deformation under heavy load", "Lead bar or hot-forged iron"], a: 3},
+    {q: "ما المقصود بالسلوك المرن-اللدن؟", o: ["The ability of a material to conduct electric current", "The stress just before plastic elongation begins", "Surface hardness higher than the material being drilled", "Partial spring-back with permanent deformation under heavy load"], a: 3},
+    {q: "ما تعريف المتانة (Toughness)؟", o: ["Two forces pushing in opposite directions on adjacent planes of the body", "Resistance of a material to heavy deformation under impact", "Resistance of a material to being indented by a test indenter under a set force", "Cast parts shrink when cooling, so the mold dimensions are increased"], a: 1},
+    {q: "كيف تُقاس المتانة؟", o: ["The ability of a material to conduct electric current", "Surface hardness higher than the material being drilled", "Notch toughness in joules by the V-notch impact test", "A lateral force that causes the body to bend"], a: 2},
+    {q: "ما تعريف التقصف (Brittleness)؟", o: ["Tension, compression, bending, shear, torsion and buckling", "It is easily cast into complex shapes that are hard to form otherwise", "The material breaks into pieces under impact without noticeable plastic deformation", "Forces that twist the body about an axis"], a: 2},
+    {q: "ما أمثلة المواد الهشة؟", o: ["Ceramics, glass and some cast iron", "The maximum stress the material can bear before failure", "Tension, compression, bending, shear, torsion and buckling", "Notch toughness in joules by the V-notch impact test"], a: 0},
+    {q: "ما تعريف الصلابة (Hardness)؟", o: ["The spindle while transmitting rotation", "The body stays permanently deformed after the load is removed", "Aluminum, magnesium and titanium", "Resistance of a material to being indented by a test indenter under a set force"], a: 3},
+    {q: "ما مثال المادة الصلبة؟", o: ["Iron", "N/mm²", "Hardened steel", "Copper and lead"], a: 2},
+    {q: "ما أنواع الأحمال الستة التي تتعرض لها المواد؟", o: ["The ability of a material to conduct heat", "Tension, compression, bending, shear, torsion and buckling", "Materials that combine the properties of more than one material", "Natural materials and man-made materials"], a: 1},
+    {q: "ما الفرق بين حمل الشد وحمل الضغط؟", o: ["Re ≈ 235 N/mm² and Rm ≈ 360 N/mm²", "Fulfill the function, be economical and not burden the environment", "Castable into complex shapes and good vibration damping", "Tension pulls the body outward; compression pushes it inward"], a: 3},
+    {q: "ما تعريف حمل الثني؟", o: ["Steel and cast iron", "A lateral force that causes the body to bend", "The maximum stress the material can bear before failure", "Elasticity combined with the strength of the steel wires"], a: 1},
+    {q: "ما تعريف حمل القص؟", o: ["Metals, non-metals and composite materials", "Two forces pushing in opposite directions on adjacent planes of the body", "Resistance of a material to being indented by a test indenter under a set force", "Aluminum, magnesium and titanium"], a: 1},
+    {q: "ما تعريف حمل الالتواء (Torsion)؟", o: ["Metals, non-metals and composite materials", "Forces that twist the body about an axis", "Ceramics, glass and some cast iron", "Components of cars and aircraft"], a: 1},
+    {q: "ما مثال الالتواء في آلة المثقاب؟", o: ["Steel and cast iron", "The spindle while transmitting rotation", "Components of cars and aircraft", "The body returns to its original shape after the force is removed"], a: 1},
+    {q: "ما تعريف الانبعاج (Buckling)؟", o: ["Materials that combine the properties of more than one material", "A sudden lateral deflection of a slender member under compressive load", "It is easily cast into complex shapes that are hard to form otherwise", "Pure metals have a specific melting point; alloys melt over a temperature range"], a: 1},
+    {q: "ما التعريف العام لقوة المادة (Strength)؟", o: ["The maximum stress the material can withstand under a load", "Ceramics, glass and some cast iron", "Resistance of a material to being indented by a test indenter under a set force", "The change in length of a 1 m long body caused by a temperature change"], a: 0},
+    {q: "ما نقطة الخضوع Re؟", o: ["The stress just before plastic elongation begins", "The body returns to its original shape after the force is removed", "No, it is a property of the whole system", "Castable into complex shapes and good vibration damping"], a: 0},
+    {q: "ما قانون حساب نقطة الخضوع Re؟", o: ["Re = Fe / S0", "1.0 kg/dm³", "7.8 kg/dm³", "5 kg/dm³"], a: 0},
+    {q: "ما قوة الشد القصوى Rm؟", o: ["Fulfill the function, be economical and not burden the environment", "It extends component life and keeps the machine accurate", "The maximum stress the material can bear before failure", "Notch toughness in joules by the V-notch impact test"], a: 2},
+    {q: "ما وحدة قياس الإجهاد في اختبار الشد؟", o: ["Hardened steel", "N/mm²", "Copper and lead", "Iron"], a: 1},
+    {q: "ما القيمتان التقريبيتان Re وRm للصلب S235JR؟", o: ["Re ≈ 235 N/mm² and Rm ≈ 360 N/mm²", "Cast parts shrink when cooling, so the mold dimensions are increased", "The maximum stress the material can withstand under a load", "Heavy metals and light metals"], a: 0},
+    {q: "ماذا يحدث للعينة عند الوصول إلى Fm قبل الانكسار؟", o: ["Saw blade (spring steel)", "No, it is a property of the whole system", "High tensile strength (Rm) to transmit rotation without plastic deformation", "Necking begins at the weakest point"], a: 3},
+    {q: "ما سبب أهمية تقليل الاحتكاك في تصميم الماكينات؟", o: ["Surface hardness higher than the material being drilled", "It extends component life and keeps the machine accurate", "It is a high-strength material that absorbs and transmits large forces", "Natural materials and man-made materials"], a: 1},
+    {q: "هل مقاومة الاهتراء خاصية للمادة وحدها؟", o: ["The ability of a material to conduct electric current", "It extends component life and keeps the machine accurate", "The change in length of a 1 m long body caused by a temperature change", "No, it is a property of the whole system"], a: 3},
+    {q: "ما القواعد الثلاث لاختيار المادة المناسبة؟", o: ["Fulfill the function, be economical and not burden the environment", "Resistance of a material to heavy deformation under impact", "The change in length of a 1 m long body caused by a temperature change", "Necking begins at the weakest point"], a: 0},
+    {q: "لماذا اختير الصلب المقسى لعجلات تروس المثقاب؟", o: ["No, it is a property of the whole system", "High tensile strength (Rm) to transmit rotation without plastic deformation", "Mass of a body divided by its volume", "The temperature at which a material starts to melt"], a: 1},
+    {q: "لماذا اختير صلب الأدوات المقسى لرأس المثقاب؟", o: ["The ability of a material to conduct heat", "It is easily cast into complex shapes that are hard to form otherwise", "Surface hardness higher than the material being drilled", "Ceramics, glass and some cast iron"], a: 2},
+    {q: "لماذا اختير المطاط المقوى بأسلاك الصلب لسيور المثقاب؟", o: ["Elasticity combined with the strength of the steel wires", "Natural materials and man-made materials", "Forces that twist the body about an axis", "The change in length of a 1 m long body caused by a temperature change"], a: 0},
+    {q: "لماذا اختير حديد الزهر لقاعدة المثقاب وطاولته؟", o: ["No, it is a property of the whole system", "Aluminum, magnesium and titanium", "Tungsten (3387 °C versus 232 °C for tin)", "Castable into complex shapes and good vibration damping"], a: 3}
+  ],
+  cutting: [
+    {q: "ما هي مواد القطع؟", o: ["Materials that form the wedge (cutting edge) of the cutting tool", "V = ½ × b × h × H", "Letter for the carbide group plus a number for the application group", "Highest toughness of all cutting materials"], a: 0},
+    {q: "ما الذي يسبب تآكل أو كسر حافة أداة القطع؟", o: ["Lowest hardness of all cutting materials", "Considerable mechanical and thermal loading during use", "When the edge must be extremely sharp and cutting temperature is not too high", "Materials that form the wedge (cutting edge) of the cutting tool"], a: 1},
+    {q: "ما منطقة التأثير رقم 1 على أداة القطع؟", o: ["Cutting inserts for drilling, turning, sawing and milling", "When the edge must be extremely sharp and cutting temperature is not too high", "Long and short-chipping materials (stainless steel)", "Friction and mechanical abrasion (flank)"], a: 3},
+    {q: "ما منطقة التأثير رقم 2 على أداة القطع؟", o: ["Coated with Titanium Carbon Nitride (TiCN)", "Ceramics > Coated carbide > Uncoated carbide > HSS", "Compression and friction (cutting edge)", "Wear resistance and toughness"], a: 2},
+    {q: "ما منطقة التأثير رقم 3 على أداة القطع؟", o: ["Hot hardness, wear resistance, thermal shock resistance, compression strength, toughness and stiffness", "V = L × W × H", "High temperature, diffusion and oxidation (rake face)", "Volume = Mass / Density"], a: 2},
+    {q: "ما الخصائص الخمس المطلوبة في مادة القطع؟", o: ["Volume = Area of base × Height", "Tungsten, molybdenum, vanadium and cobalt", "Hot hardness, wear resistance, thermal shock resistance, compression strength, toughness and stiffness", "Friction and mechanical abrasion (flank)"], a: 2},
+    {q: "ما تعريف الصلابة على الساخن (Hot hardness)؟", o: ["V = ½ × b × h × H", "V = L × W × H", "Higher wear resistance and hot hardness", "The blade stays hard enough to penetrate the material even at high temperature"], a: 3},
+    {q: "ما أهم خاصيتين عند اختيار مادة القطع؟", o: ["Wear resistance and toughness", "Lowest hardness of all cutting materials", "V = ½ × b × h × H", "Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)"], a: 0},
+    {q: "ما المفاضلة الأساسية في مواد القطع؟", o: ["Short-chipping materials (cast iron, non-ferrous metals)", "Hot sintered ceramic materials", "Ceramics > Coated carbide > Uncoated carbide > HSS", "Higher hardness leads to lower toughness, and vice versa"], a: 3},
+    {q: "ما العناصر السبائكية الرئيسية في الصلب عالي السرعة HSS؟", o: ["Titanium Carbon Nitride (TiCN)", "Tungsten, molybdenum, vanadium and cobalt", "Considerable mechanical and thermal loading during use", "Wear resistance and toughness"], a: 1},
+    {q: "ما نقطة القوة الرئيسية للصلب عالي السرعة؟", o: ["Higher wear resistance and hot hardness", "V = L × W × H", "Highest toughness of all cutting materials", "Friction and mechanical abrasion (flank)"], a: 2},
+    {q: "ما نقطة الضعف الرئيسية للصلب عالي السرعة؟", o: ["Lowest hardness of all cutting materials", "Mass = Density × Volume", "Ceramics > Coated carbide > Uncoated carbide > HSS", "Cutting inserts for drilling, turning, sawing and milling"], a: 0},
+    {q: "متى يكون الصلب عالي السرعة هو الخيار الأمثل؟", o: ["Volume = Mass / Density", "Coated with Titanium Carbon Nitride (TiCN)", "When the edge must be extremely sharp and cutting temperature is not too high", "Hard carbide grains bonded in a cobalt metal binder"], a: 2},
+    {q: "ماذا يحسّن طلاء أداة الصلب عالي السرعة؟", o: ["Wear resistance, allowing higher cutting speeds and longer tool life", "A longer service life than uncoated tools", "HSS > Carbide > Ceramics", "Titanium Carbon Nitride (TiCN)"], a: 0},
+    {q: "فيما يُستخدم معدن الكربيد؟", o: ["Cutting inserts for drilling, turning, sawing and milling", "When the edge must be extremely sharp and cutting temperature is not too high", "Hot hardness, wear resistance, thermal shock resistance, compression strength, toughness and stiffness", "Hard carbide grains bonded in a cobalt metal binder"], a: 0},
+    {q: "مم يتكون معدن الكربيد؟", o: ["Grey or golden surface", "Higher wear resistance and hot hardness", "Hard carbide grains bonded in a cobalt metal binder", "So the multiplication gives a correct result, e.g. g/cm³ with cm³"], a: 2},
+    {q: "ما تأثير زيادة كربيد المعدن؟", o: ["Titanium Carbon Nitride (TiCN)", "Higher wear resistance and hot hardness", "Wear resistance and toughness", "Cutting inserts for drilling, turning, sawing and milling"], a: 1},
+    {q: "ما تأثير زيادة رابط الكوبالت؟", o: ["Higher toughness", "kg/L or g/mL", "High-speed steel (HSS)", "kg/m³"], a: 0},
+    {q: "ما الطلاء المستخدم على شفرات الكربيد؟", o: ["V = π × r² × H", "Friction and mechanical abrasion (flank)", "Ceramics > Coated carbide > Uncoated carbide > HSS", "Titanium Carbon Nitride (TiCN)"], a: 3},
+    {q: "ما شكل سطح شفرات الكربيد المطلية؟", o: ["Hard carbide grains bonded in a cobalt metal binder", "Mass = Density × Volume", "Grey or golden surface", "When the edge must be extremely sharp and cutting temperature is not too high"], a: 2},
+    {q: "ما فائدة شفرات الكربيد المطلية؟", o: ["Higher wear resistance and hot hardness", "Extremely hard and wear resistant but sensitive to thermal shock and abrupt loads", "A longer service life than uncoated tools", "Hard carbide grains bonded in a cobalt metal binder"], a: 2},
+    {q: "ماذا يعني الرمز HW؟", o: ["Uncoated, main component Tungsten Carbide (WC)", "Higher hardness leads to lower toughness, and vice versa", "HSS > Carbide > Ceramics", "How tightly matter is packed in an object (mass per unit volume)"], a: 0},
+    {q: "ماذا يعني الرمز HT؟", o: ["Letter for the carbide group plus a number for the application group", "Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)", "High temperature, diffusion and oxidation (rake face)", "Volume = Area of base × Height"], a: 1},
+    {q: "ماذا يعني الرمز HC؟", o: ["V = L × W × H", "How tightly matter is packed in an object (mass per unit volume)", "The amount of 3D space an object occupies", "Coated with Titanium Carbon Nitride (TiCN)"], a: 3},
+    {q: "كيف تتكون تسمية الكربيد مثل P10 وK20؟", o: ["Higher hardness leads to lower toughness, and vice versa", "Hot hardness, wear resistance, thermal shock resistance, compression strength, toughness and stiffness", "Long-chipping materials (steel, malleable cast iron)", "Letter for the carbide group plus a number for the application group"], a: 3},
+    {q: "ما المواد التي تستهدفها المجموعة P (الزرقاء)؟", o: ["Lowest hardness of all cutting materials", "Hard carbide grains bonded in a cobalt metal binder", "Long-chipping materials (steel, malleable cast iron)", "Volume = Mass / Density"], a: 2},
+    {q: "ما المواد التي تستهدفها المجموعة M (الصفراء)؟", o: ["Grey or golden surface", "Higher hardness leads to lower toughness, and vice versa", "Long and short-chipping materials (stainless steel)", "Titanium Carbon Nitride (TiCN)"], a: 2},
+    {q: "ما المواد التي تستهدفها المجموعة K (الحمراء)؟", o: ["HSS > Carbide > Ceramics", "V = ½ × b × h × H", "Short-chipping materials (cast iron, non-ferrous metals)", "Volume = Mass / Density"], a: 2},
+    {q: "أيهما للتشطيب: P10 أم P50؟", o: ["1 kg/L = 1 g/mL", "8.933 g/cm³", "89.33 g", "P10 (lower number = finishing)"], a: 3},
+    {q: "أيهما للتشغيل الخشن: P10 أم P50؟", o: ["30 cm³", "17,600 g (17.6 kg)", "8.933 g/cm³", "P50 (higher number = roughing)"], a: 3},
+    {q: "ما هي سيراميكات القطع؟", o: ["Materials that form the wedge (cutting edge) of the cutting tool", "Titanium Carbon Nitride (TiCN)", "Short-chipping materials (cast iron, non-ferrous metals)", "Hot sintered ceramic materials"], a: 3},
+    {q: "ما المفاضلة الأساسية في خصائص سيراميك القطع؟", o: ["Uncoated, main component Tungsten Carbide (WC)", "Coated with Titanium Carbon Nitride (TiCN)", "A longer service life than uncoated tools", "Extremely hard and wear resistant but sensitive to thermal shock and abrupt loads"], a: 3},
+    {q: "ما أفضل تطبيق لسيراميك القطع؟", o: ["Long and short-chipping materials (stainless steel)", "Coated with Titanium Carbon Nitride (TiCN)", "V = (4/3) × π × r³", "Cutting cast iron and hardened steels at high cutting velocity"], a: 3},
+    {q: "رتّب HSS والكربيد والسيراميك حسب المتانة من الأعلى", o: ["Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)", "When the edge must be extremely sharp and cutting temperature is not too high", "HSS > Carbide > Ceramics", "Ceramics > Coated carbide > Uncoated carbide > HSS"], a: 2},
+    {q: "رتّب المواد حسب الصلابة ومقاومة التآكل من الأعلى", o: ["When the edge must be extremely sharp and cutting temperature is not too high", "Long-chipping materials (steel, malleable cast iron)", "Ceramics > Coated carbide > Uncoated carbide > HSS", "Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)"], a: 2},
+    {q: "ما المعادلة الأساسية للكتلة؟", o: ["Ceramics > Coated carbide > Uncoated carbide > HSS", "Materials that form the wedge (cutting edge) of the cutting tool", "Mass = Density × Volume", "Cutting cast iron and hardened steels at high cutting velocity"], a: 2},
+    {q: "ما تعريف الكثافة؟", o: ["Short-chipping materials (cast iron, non-ferrous metals)", "V = L × W × H", "How tightly matter is packed in an object (mass per unit volume)", "Long-chipping materials (steel, malleable cast iron)"], a: 2},
+    {q: "ما تعريف الحجم؟", o: ["Short-chipping materials (cast iron, non-ferrous metals)", "Hot hardness, wear resistance, thermal shock resistance, compression strength, toughness and stiffness", "Tungsten, molybdenum, vanadium and cobalt", "The amount of 3D space an object occupies"], a: 3},
+    {q: "ما وحدة الكثافة العلمية SI؟", o: ["g/cm³", "kg/L or g/mL", "kg/m³", "High-speed steel (HSS)"], a: 2},
+    {q: "ما الوحدة الشائعة للكثافة للأجسام الصغيرة؟", o: ["kg/m³", "Cutting materials", "g/cm³", "kg/L or g/mL"], a: 2},
+    {q: "حوّل 1,000 kg/m³ إلى g/cm³", o: ["8.933 g/cm³", "500 cm³", "1 g/cm³", "P50 (higher number = roughing)"], a: 2},
+    {q: "ما وحدات كثافة السوائل؟", o: ["High-speed steel (HSS)", "kg/L or g/mL", "kg/m³", "Higher toughness"], a: 1},
+    {q: "ما العلاقة بين وحدات كثافة السوائل؟", o: ["30 cm³", "3,925 g", "1 kg/L = 1 g/mL", "P10 (lower number = finishing)"], a: 2},
+    {q: "لماذا يجب تطابق وحدات الكثافة والحجم قبل حساب الكتلة؟", o: ["Hot sintered ceramic materials", "So the multiplication gives a correct result, e.g. g/cm³ with cm³", "High temperature, diffusion and oxidation (rake face)", "Considerable mechanical and thermal loading during use"], a: 1},
+    {q: "ما قانون حجم متوازي المستطيلات؟", o: ["V = L × W × H", "Materials that form the wedge (cutting edge) of the cutting tool", "Grey or golden surface", "A longer service life than uncoated tools"], a: 0},
+    {q: "ما قانون حجم المكعب؟", o: ["V = L³", "Cutting materials", "g/cm³", "kg/L or g/mL"], a: 0},
+    {q: "ما قانون حجم الأسطوانة؟", o: ["Density = Mass / Volume", "Short-chipping materials (cast iron, non-ferrous metals)", "V = π × r² × H", "Higher hardness leads to lower toughness, and vice versa"], a: 2},
+    {q: "ما قانون حجم المنشور الثلاثي؟", o: ["V = ½ × b × h × H", "V = L × W × H", "Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)", "V = (4/3) × π × r³"], a: 0},
+    {q: "ما قانون حجم الكرة؟", o: ["Coated with Titanium Carbon Nitride (TiCN)", "V = (4/3) × π × r³", "Cutting cast iron and hardened steels at high cutting velocity", "Density = Mass / Volume"], a: 1},
+    {q: "ما القاعدة العامة لحجم أي منشور أو أسطوانة؟", o: ["Uncoated, Titanium Carbide (TiC) or Titanium Nitride (TiN)", "V = π × r² × H", "Higher hardness leads to lower toughness, and vice versa", "Volume = Area of base × Height"], a: 3},
+    {q: "أوجد حجم متوازي مستطيلات 5 × 3 × 2 سم", o: ["30 cm³", "89.33 g", "3,925 g", "P10 (lower number = finishing)"], a: 0},
+    {q: "ماسة كثافتها 3.52 g/cm³ وحجمها 5,000 cm³، ما كتلتها؟", o: ["3,925 g", "17,600 g (17.6 kg)", "1 g/cm³", "30 cm³"], a: 1},
+    {q: "كثافة النحاس 8.933 g/cm³، ما كتلة عينة حجمها 10.00 cm³؟", o: ["1 kg/L = 1 g/mL", "89.33 g", "1 g/cm³", "500 cm³"], a: 1},
+    {q: "كتلة من الصلب حجمها 500 cm³ وكثافتها 7.85 g/cm³، ما كتلتها؟", o: ["89.33 g", "3,925 g", "500 cm³", "17,600 g (17.6 kg)"], a: 1},
+    {q: "كتلة 1,760 g وكثافة 3.52 g/cm³، ما الحجم؟", o: ["1 g/cm³", "P10 (lower number = finishing)", "500 cm³", "3,925 g"], a: 2},
+    {q: "كتلة 89.33 g وحجم 10 cm³، ما الكثافة؟", o: ["1 kg/L = 1 g/mL", "17,600 g (17.6 kg)", "8.933 g/cm³", "30 cm³"], a: 2},
+    {q: "ما قانون حساب الكثافة؟", o: ["Coated with Titanium Carbon Nitride (TiCN)", "Lowest hardness of all cutting materials", "Density = Mass / Volume", "Wear resistance and toughness"], a: 2},
+    {q: "ما قانون حساب الحجم من الكتلة والكثافة؟", o: ["Volume = Mass / Density", "When the edge must be extremely sharp and cutting temperature is not too high", "V = π × r² × H", "Volume = Area of base × Height"], a: 0},
+    {q: "ما فئة المواد التي تشمل الصلب وأدوات الكربيد؟", o: ["V = L³", "Cutting materials", "Higher toughness", "kg/m³"], a: 1},
+    {q: "أي مادة قطع لها أعلى متانة؟", o: ["Cutting materials", "V = L³", "High-speed steel (HSS)", "kg/m³"], a: 2}
+  ],
+  marking: [
+    {q: "ما الغرض من أدوات العلام اليدوية للصفائح المعدنية؟", o: ["رسم الخطوط أو قياسها وتنفيذ عمليات التخطيط", "خطوط علام لعمليات التخطيط", "المخطاط والحافة المستقيمة وفرجار التقسيم", "الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم"], a: 0},
+    {q: "كيف نحمي أدوات الصلب من الصدأ؟", o: ["لوحة ذات درجة عالية من الاستواء", "خطوط علام لعمليات التخطيط", "سطح مرجعي للعلام والقياس", "بتزييتها من وقت لآخر"], a: 3},
+    {q: "كيف يجب تخزين الأدوات ذات الأطراف الحادة؟", o: ["المربع (الزاوية)", "السنادين والسنابك", "تُخزَّن بعناية", "الحافة المستقيمة والمخطاط"], a: 2},
+    {q: "ما الأداة المستخدمة لوضع الخطوط على المعادن؟", o: ["تحديد مراكز الحفر", "لمنع الصدأ", "المنقلة", "المخطاط"], a: 3},
+    {q: "ما الأداة التي تُستخدم مع الحافة المستقيمة والمربع لوضع الخطوط؟", o: ["الحافة المستقيمة والمخطاط", "المخطاط", "تحديد مراكز الحفر", "الكعب أو اللسان"], a: 1},
+    {q: "ما وظيفة المخطاط (Scriber)؟", o: ["وضع الخطوط على المعادن", "أدوات مساعدة تعين على تنفيذ العمليات", "لوحة ذات درجة عالية من الاستواء", "سطح مرجعي للعلام والقياس"], a: 0},
+    {q: "ما وظيفة الحافة المستقيمة في العلام؟", o: ["دليل للمخطاط أو القلم لرسم خط مستقيم بين نقطتين", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة", "سطح مرجعي للعلام والقياس", "خطوط علام لعمليات التخطيط"], a: 0},
+    {q: "ما الأداة التي تُوجّه المخطاط أو القلم لرسم خط مستقيم بين نقطتين؟", o: ["حافة الاستقامة", "المنقلة", "المسطرة الصلب", "الجسم أو الشفرة"], a: 0},
+    {q: "مع أي أداة تُستخدم الحافة المستقيمة لرسم خطوط بزوايا قائمة؟", o: ["الزاوية الصلب", "المربع (الزاوية)", "المسطرة الصلب", "تُخزَّن بعناية"], a: 1},
+    {q: "ما الأداة التي تنتهي كل ساق فيها بنقطة إبرية؟", o: ["سنبك تعليم المراكز", "الجسم أو الشفرة", "فرجار التقسيم", "الزاوية الصلب"], a: 2},
+    {q: "ما وظائف فرجار التقسيم (Dividers)؟", o: ["دليل للمخطاط أو القلم لرسم خط مستقيم بين نقطتين", "الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم", "مطرقة المهندس ذات الرأس الكروي", "تحديد مسافات متساوية وتقسيم الخطوط ورسم الأقواس والدوائر"], a: 3},
+    {q: "أي أداة تُستخدم لتحديد مسافات متساوية ورسم الأقواس والدوائر؟", o: ["حافة الاستقامة", "فرجار التقسيم", "رأس ونصل متحرك", "المسطرة الصلب"], a: 1},
+    {q: "ما أطوال الفرجار اللولبي (ذي الياي المسمار) المتاحة؟", o: ["180°", "من 0 إلى 180°", "90°", "من 150 إلى 500 مم"], a: 3},
+    {q: "ما مقاسات الفرجار الزنبركي المتاحة؟", o: ["500 مم", "من 75 إلى 300 مم", "زاوية 90° (زاوية الرأس)", "من 0 إلى 180°"], a: 1},
+    {q: "ما وظيفة الزاوية الصلب (Steel Square)؟", o: ["1000 مم", "75 مم", "500 مم", "تخطيط الزوايا القائمة (90°)"], a: 3},
+    {q: "أي أداة تُستخدم لتخطيط الزوايا القائمة 90°؟", o: ["الزاوية الصلب", "المنقلة", "رأس ونصل متحرك", "المخطاط"], a: 0},
+    {q: "ما اسم الذراع الطويل في الزاوية الصلب؟", o: ["الجسم أو الشفرة", "فرجار التقسيم", "المسطرة الصلب", "لمنع الصدأ"], a: 0},
+    {q: "ما اسم الذراع القصير في الزاوية الصلب؟", o: ["الحافة المستقيمة والمخطاط", "رأس ونصل متحرك", "لمنع الصدأ", "الكعب أو اللسان"], a: 3},
+    {q: "ما وظيفة المنقلة (Protractor)؟", o: ["قياس الزوايا ووضعها من حافة الشغلة", "لا، تُستخدم لقياس الزوايا ووضعها", "المخطاط والحافة المستقيمة وفرجار التقسيم", "دليل للمخطاط أو القلم لرسم خط مستقيم بين نقطتين"], a: 0},
+    {q: "أي أداة تُستخدم لقياس الزوايا ووضعها من حافة الشغلة؟", o: ["المنقلة", "الحافة المستقيمة والمخطاط", "اللوحة المسطحة", "المخطاط"], a: 0},
+    {q: "مم تتكون المنقلة؟", o: ["تُخزَّن بعناية", "فرجار التقسيم", "حافة الاستقامة", "رأس ونصل متحرك"], a: 3},
+    {q: "ما تدريج المقياس نصف الدائري في رأس المنقلة؟", o: ["500 مم", "من 0 إلى 180°", "من 75 إلى 300 مم", "من 150 إلى 500 مم"], a: 1},
+    {q: "ما أطوال المساطر الصلب المتاحة؟", o: ["90°", "من 100 إلى 1000 مم", "تخطيط الزوايا القائمة (90°)", "75 مم"], a: 1},
+    {q: "ما الأداة المتوفرة بأطوال من 100 إلى 1000 مم؟", o: ["الزاوية الصلب", "المسطرة الصلب", "تحديد مراكز الحفر", "اللوحة المسطحة"], a: 1},
+    {q: "ما زاوية سنبك تعليم المراكز (Centre Punch)؟", o: ["180°", "من 0 إلى 180°", "من 100 إلى 1000 مم", "زاوية 90° (زاوية الرأس)"], a: 3},
+    {q: "ما وظيفة سنبك تعليم المراكز؟", o: ["المربع (الزاوية)", "لمنع الصدأ", "المنقلة", "تحديد مراكز الحفر"], a: 3},
+    {q: "أي أداة تُستخدم لتحديد مراكز الحفر؟", o: ["سنبك تعليم المراكز", "الجسم أو الشفرة", "فرجار التقسيم", "اللوحة المسطحة"], a: 0},
+    {q: "ما وجه الشبه بين سنبك تعليم المراكز وسنبك الشك؟", o: ["تصميم متشابه لكن نقطة سنبك المراكز مشحوذة بزاوية 90°", "سطح مرجعي للعلام والقياس", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة", "الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم"], a: 0},
+    {q: "ما وظيفة مطرقة المهندس ذات الرأس الكروي؟", o: ["مطرقة المهندس ذات الرأس الكروي", "ضرب الأزاميل والسنابك والمسامير", "تحديد مسافات متساوية وتقسيم الخطوط ورسم الأقواس والدوائر", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة"], a: 1},
+    {q: "أي أداة تُستخدم لضرب الإزميل والسنابك والمسامير؟", o: ["ضرب الأزاميل والسنابك والمسامير", "رسم الخطوط أو قياسها وتنفيذ عمليات التخطيط", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة", "مطرقة المهندس ذات الرأس الكروي"], a: 3},
+    {q: "ما فائدة الطرف الكروي في مطرقة المهندس؟", o: ["بتزييتها من وقت لآخر", "تصميم متشابه لكن نقطة سنبك المراكز مشحوذة بزاوية 90°", "لوحة ذات درجة عالية من الاستواء", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة"], a: 3},
+    {q: "ما اللوحة المسطحة (Surface Plate)؟", o: ["لوحة ذات درجة عالية من الاستواء", "سطح مرجعي للعلام والقياس", "مطرقة المهندس ذات الرأس الكروي", "أداة علام تُستخدم لوضع الخطوط على المعدن"], a: 0},
+    {q: "ما وظيفة اللوحة المسطحة؟", o: ["تصميم متشابه لكن نقطة سنبك المراكز مشحوذة بزاوية 90°", "مطرقة المهندس ذات الرأس الكروي", "سطح مرجعي للعلام والقياس", "أدوات مساعدة تعين على تنفيذ العمليات"], a: 2},
+    {q: "أي أداة تُستخدم كسطح مرجعي للعلام والقياس؟", o: ["المخطاط", "تُخزَّن بعناية", "حافة الاستقامة", "اللوحة المسطحة"], a: 3},
+    {q: "أي من الأدوات التالية يعمل كأداة مساعدة وليس للقطع؟", o: ["السنادين والسنابك", "المربع (الزاوية)", "فرجار التقسيم", "اللوحة المسطحة"], a: 0},
+    {q: "ما نوع الخطوط التي ينتجها المخطاط على المعدن؟", o: ["خطوط علام لعمليات التخطيط", "لوحة ذات درجة عالية من الاستواء", "أداة علام تُستخدم لوضع الخطوط على المعدن", "أدوات مساعدة تعين على تنفيذ العمليات"], a: 0},
+    {q: "ما الأداة المناسبة لتقسيم خط إلى أجزاء متساوية؟", o: ["فرجار التقسيم", "سنبك تعليم المراكز", "المنقلة", "المربع (الزاوية)"], a: 0},
+    {q: "ما الأداة المناسبة لرسم دائرة على صفيحة معدنية؟", o: ["رأس ونصل متحرك", "فرجار التقسيم", "الجسم أو الشفرة", "المنقلة"], a: 1},
+    {q: "ما الأداة المناسبة للتحقق من الزوايا القائمة في الأركان؟", o: ["الزاوية الصلب", "رأس ونصل متحرك", "المنقلة", "تُخزَّن بعناية"], a: 0},
+    {q: "ما الأداة المناسبة لرسم خط مستقيم طويل بين نقطتين؟", o: ["المربع (الزاوية)", "سنبك تعليم المراكز", "الحافة المستقيمة والمخطاط", "اللوحة المسطحة"], a: 2},
+    {q: "ما الأداة المناسبة لتعليم مركز الثقب قبل الحفر؟", o: ["المنقلة", "سنبك تعليم المراكز", "تُخزَّن بعناية", "الزاوية الصلب"], a: 1},
+    {q: "ما الأداة التي تعطي سطحاً مرجعياً شديد الاستواء؟", o: ["اللوحة المسطحة", "الزاوية الصلب", "الجسم أو الشفرة", "سنبك تعليم المراكز"], a: 0},
+    {q: "ما الأداة التي رأسها يحمل مقياساً نصف دائرياً؟", o: ["سنبك تعليم المراكز", "المسطرة الصلب", "فرجار التقسيم", "المنقلة"], a: 3},
+    {q: "ما الأداة التي تتكون من جسم (Blade) وكعب (Heel)؟", o: ["اللوحة المسطحة", "رأس ونصل متحرك", "المسطرة الصلب", "الزاوية الصلب"], a: 3},
+    {q: "ما اسم الأداة التي تُورَّد بالأطوال 100 إلى 1000 مم وتُستخدم للقياس والتخطيط؟", o: ["المسطرة الصلب", "السنادين والسنابك", "المنقلة", "لمنع الصدأ"], a: 0},
+    {q: "ما الفرق بين الفرجار اللولبي والزنبركي من حيث المقاس؟", o: ["خطوط علام لعمليات التخطيط", "الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم", "سطح مرجعي للعلام والقياس", "ضرب الأزاميل والسنابك والمسامير"], a: 1},
+    {q: "أي الأدوات التالية تُستخدم لتعليم الخطوط؟", o: ["رسم الخطوط أو قياسها وتنفيذ عمليات التخطيط", "المخطاط والحافة المستقيمة وفرجار التقسيم", "الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم", "سطح مرجعي للعلام والقياس"], a: 1},
+    {q: "هل تُستخدم المنقلة لقياس الأطوال؟", o: ["تصميم متشابه لكن نقطة سنبك المراكز مشحوذة بزاوية 90°", "لوحة ذات درجة عالية من الاستواء", "وضع العلامات وتشكيل الصفائح المعدنية الرقيقة", "لا، تُستخدم لقياس الزوايا ووضعها"], a: 3},
+    {q: "هل المخطاط أداة قياس أم تعليم؟", o: ["خطوط علام لعمليات التخطيط", "تصميم متشابه لكن نقطة سنبك المراكز مشحوذة بزاوية 90°", "أداة علام تُستخدم لوضع الخطوط على المعدن", "بتزييتها من وقت لآخر"], a: 2},
+    {q: "ما الأداة المستخدمة للتأكد من صحة الأركان القائمة؟", o: ["تحديد مراكز الحفر", "رأس ونصل متحرك", "لمنع الصدأ", "الزاوية الصلب"], a: 3},
+    {q: "ما زاوية رأس السنبك المستخدم لتحديد مراكز الحفر؟", o: ["100 مم", "90°", "تخطيط الزوايا القائمة (90°)", "1000 مم"], a: 1},
+    {q: "ما أقصى تدريج في المنقلة؟", o: ["من 150 إلى 500 مم", "180°", "من 100 إلى 1000 مم", "تخطيط الزوايا القائمة (90°)"], a: 1},
+    {q: "ما أقل طول لفرجار الياي الزنبركي؟", o: ["100 مم", "180°", "75 مم", "من 0 إلى 180°"], a: 2},
+    {q: "ما أقصى طول لفرجار الياي اللولبي؟", o: ["1000 مم", "90°", "من 150 إلى 500 مم", "500 مم"], a: 3},
+    {q: "ما أقل طول متاح للمسطرة الصلب؟", o: ["75 مم", "من 0 إلى 180°", "من 150 إلى 500 مم", "100 مم"], a: 3},
+    {q: "ما أقصى طول متاح للمسطرة الصلب؟", o: ["1000 مم", "500 مم", "من 0 إلى 180°", "من 75 إلى 300 مم"], a: 0},
+    {q: "لماذا يُوضع زيت خفيف على أدوات الصلب؟", o: ["لمنع الصدأ", "اللوحة المسطحة", "سنبك تعليم المراكز", "فرجار التقسيم"], a: 0},
+    {q: "ماذا تُعد السنادين (Stakes) والسنابك في عمليات العلام؟", o: ["الفرجار اللولبي أكبر: 150-500 مم مقابل 75-300 مم", "بتزييتها من وقت لآخر", "أدوات مساعدة تعين على تنفيذ العمليات", "وضع الخطوط على المعادن"], a: 2},
+    {q: "أي أداة تُستخدم مع الحافة المستقيمة في رسم الخطوط على زوايا قائمة؟", o: ["المربع (الزاوية)", "حافة الاستقامة", "سنبك تعليم المراكز", "لمنع الصدأ"], a: 0},
+    {q: "ما الأداة التي تُستخدم مع المخطاط والمربع لرسم الخطوط؟", o: ["المنقلة", "حافة الاستقامة", "تحديد مراكز الحفر", "فرجار التقسيم"], a: 1}
+  ],
+  sawing: [
+    {q: "ما هو النشر اليدوي؟", o: ["أسنان مثنية بالتبادل جانبياً لتوسيع الشق", "عملية قطع بحركة قطع على خط مستقيم", "منشار المعادن ومنشار التخريم ومنشار الشق (المجاري)", "شفرة ناعمة الأسنان لتشترك عدة أسنان في القطع"], a: 1},
+    {q: "فيما يُستخدم النشر اليدوي؟", o: ["شفرة ناعمة الأسنان لتشترك عدة أسنان في القطع", "لجعل الشق أعرض من النصل ومنع الانحشار", "ينحني النصل أو ينكسر", "قطع الشغلات الصغيرة والقضبان والأنابيب والتجاويف والفتحات"], a: 3},
+    {q: "كيف تُنفَّذ حركة القطع في النشر اليدوي؟", o: ["الأسنان فقط", "بإحكام في الملزمة", "لتجنب اهتزاز الشغلة", "بالأداة المحمولة يدوياً"], a: 3},
+    {q: "ما هي شفرة المنشار؟", o: ["منشار المعادن ومنشار التخريم ومنشار الشق (المجاري)", "لجعل الشق أعرض من النصل ومنع الانحشار", "إسفينية ومقسّاة وبعرض قطع صغير جداً", "أداة متعددة الحدود ذات أسنان متتابعة"], a: 3},
+    {q: "كيف تكون أسنان شفرة المنشار؟", o: ["لاستيعاب نشارة أكثر في فراغ أكبر", "إسفينية ومقسّاة وبعرض قطع صغير جداً", "في مواجهة اتجاه القطع", "والأسنان متجهة بعيداً عن المقبض"], a: 1},
+    {q: "ما وظيفة فراغ السن (فجوة النشارة)؟", o: ["أداة متعددة الحدود ذات أسنان متتابعة", "في شوط الدفع للأمام", "استيعاب النشارة وسحبها خارج الشق", "لجعل الشق أعرض من النصل ومنع الانحشار"], a: 2},
+    {q: "في أي اتجاه تُركَّب أسنان الشفرة؟", o: ["في مواجهة اتجاه القطع", "تخفيف الضغط لتجنب اندفاع المنشار", "قد ينكسر النصل ويسبب إصابة", "والأسنان متجهة بعيداً عن المقبض"], a: 0},
+    {q: "ما هو فراغ السن (Tooth spacing)؟", o: ["المسافة بين قمتي سنين", "في شوط الدفع للأمام", "الوقوف منتصباً أمام الملزمة بثبات", "أشواط مستقيمة منتظمة باستخدام كامل طول النصل"], a: 0},
+    {q: "بماذا يُحدد فراغ السن على الشفرة؟", o: ["عدد الأسنان في البوصة", "الوقوف منتصباً أمام الملزمة بثبات", "إسفينية ومقسّاة وبعرض قطع صغير جداً", "لاستيعاب نشارة أكثر في فراغ أكبر"], a: 0},
+    {q: "كم مليمتراً في البوصة؟", o: ["22 سناً في البوصة", "32 سناً في البوصة", "200 و250 و300 مم", "25.4 مم"], a: 3},
+    {q: "لماذا يجب أن تلامس عدة أسنان الشغلة؟", o: ["تخفيف الضغط لتجنب اندفاع المنشار", "لاستيعاب نشارة أكثر في فراغ أكبر", "لمنع انحشار شفرة المنشار", "صلب عالي السرعة أو صلب سبائكي مقسّى"], a: 2},
+    {q: "أي شفرات تُستخدم للشغلات ذات الجدران الرفيعة؟", o: ["قد ينكسر النصل ويسبب إصابة", "الإطار والمقبض والنصل ومسمار الشد", "يُخفَّف الضغط ويُرفع النصل قليلاً", "شفرات ذات فراغ سن ناعم"], a: 3},
+    {q: "أي شفرات تُستخدم للأنابيب المفرغة؟", o: ["الوقوف منتصباً أمام الملزمة بثبات", "شفرات ذات فراغ سن ناعم", "ينحشر النصل وتنكسر الأسنان", "لجعل الشق أعرض من النصل ومنع الانحشار"], a: 1},
+    {q: "أي شفرات تُستخدم لأطوال القطع الكبيرة؟", o: ["الإطار والمقبض والنصل ومسمار الشد", "قطع بطيء وسطح رديء", "عمل حز بداية لتوجيه النصل", "شفرات ذات فراغ سن خشن"], a: 3},
+    {q: "أي شفرات تُستخدم للمواد الطرية؟", o: ["عمل حز بداية لتوجيه النصل", "عملية قطع بحركة قطع على خط مستقيم", "لاستيعاب نشارة أكثر في فراغ أكبر", "شفرات ذات فراغ سن خشن"], a: 3},
+    {q: "أي شفرات تُستخدم للمواد الأكثر قوة؟", o: ["عمل حز بداية لتوجيه النصل", "شفرات ذات فراغ سن ناعم", "يحمل نصالاً بأطوال مختلفة", "أداة متعددة الحدود ذات أسنان متتابعة"], a: 1},
+    {q: "لماذا تحتاج المواد الأقل قوة فراغ نشارة أكبر؟", o: ["عمل حز بداية لتوجيه النصل", "هيكل ثابت وهيكل قابل للتعديل", "لاستيعاب نشارة أكثر في فراغ أكبر", "أسنان مثنية بالتبادل جانبياً لتوسيع الشق"], a: 2},
+    {q: "كم سناً في البوصة للألومنيوم والنحاس والبلاستيك؟", o: ["0.6 مم و0.8 مم", "16 سناً في البوصة", "14 إلى 16 سناً في البوصة (خشن)", "32 سناً في البوصة"], a: 1},
+    {q: "كم سناً في البوصة لألواح الكربون وسبائك النحاس والزنك؟", o: ["22 سناً في البوصة", "14 إلى 16 سناً في البوصة", "200 و250 و300 مم", "12 مم و16 مم"], a: 0},
+    {q: "كم سناً في البوصة لسبائك الصلب والصلب الزهر؟", o: ["22 سناً في البوصة", "14 إلى 16 سناً في البوصة (خشن)", "0.6 مم و0.8 مم", "32 سناً في البوصة"], a: 3},
+    {q: "ما أنواع المناشير الرئيسية؟", o: ["والأسنان متجهة بعيداً عن المقبض", "لمنع انحشار شفرة المنشار", "قد ينكسر النصل ويسبب إصابة", "المناشير اليدوية والمناشير الآلية"], a: 3},
+    {q: "ما أنواع المناشير اليدوية للمعادن؟", o: ["هيكل ثابت وهيكل قابل للتعديل", "عمل حز بداية لتوجيه النصل", "منشار المعادن ومنشار التخريم ومنشار الشق (المجاري)", "لمنع انحشار شفرة المنشار"], a: 2},
+    {q: "مم يتكون منشار المعادن اليدوي؟", o: ["صلب عالي السرعة أو صلب سبائكي مقسّى", "عملية قطع بحركة قطع على خط مستقيم", "عدد الأسنان في البوصة", "الإطار والمقبض والنصل ومسمار الشد"], a: 3},
+    {q: "ما وظيفة الإطار (الهيكل) في المنشار اليدوي؟", o: ["المسافة بين قمتي سنين", "يثبّت النصل ويحمل المنشار", "يحمل نصالاً بأطوال مختلفة", "المناشير اليدوية والمناشير الآلية"], a: 1},
+    {q: "ما أنواع هياكل المنشار اليدوي؟", o: ["لاستيعاب نشارة أكثر في فراغ أكبر", "هيكل ثابت وهيكل قابل للتعديل", "الإطار والمقبض والنصل ومسمار الشد", "عمل حز بداية لتوجيه النصل"], a: 1},
+    {q: "ما ميزة الهيكل القابل للتعديل؟", o: ["المسافة بين مركزي الثقبين", "يحمل نصالاً بأطوال مختلفة", "عدد الأسنان في البوصة", "ينحشر النصل وتنكسر الأسنان"], a: 1},
+    {q: "ما أطوال نصل المنشار اليدوي المتاحة؟", o: ["200 و250 و300 مم", "32 سناً في البوصة", "16 سناً في البوصة", "14 إلى 16 سناً في البوصة"], a: 0},
+    {q: "ما عرض نصل المنشار المتاح؟", o: ["200 و250 و300 مم", "14 إلى 16 سناً في البوصة", "22 سناً في البوصة (متوسط)", "12 مم و16 مم"], a: 3},
+    {q: "ما سمك نصل المنشار المتاح؟", o: ["16 سناً في البوصة", "14 إلى 16 سناً في البوصة", "0.6 مم و0.8 مم", "12 مم و16 مم"], a: 2},
+    {q: "ما المقصود بطول النصل الاسمي؟", o: ["المسافة بين مركزي الثقبين", "قطع بطيء وسطح رديء", "صلب عالي السرعة أو صلب سبائكي مقسّى", "إسفينية ومقسّاة وبعرض قطع صغير جداً"], a: 0},
+    {q: "أي مادة تُصنع منها نصال المنشار؟", o: ["أشواط مستقيمة منتظمة باستخدام كامل طول النصل", "صلب عالي السرعة أو صلب سبائكي مقسّى", "المسافة بين مركزي الثقبين", "قطع بطيء وسطح رديء"], a: 1},
+    {q: "أي جزء من النصل يُقسّى في بعض الأنواع؟", o: ["الأسنان فقط", "بالأداة المحمولة يدوياً", "المنشار الدائري", "يقلل الاحتكاك والحرارة"], a: 0},
+    {q: "ما معنى الأسنان المثنية (Set)؟", o: ["أسنان مثنية بالتبادل جانبياً لتوسيع الشق", "أداة متعددة الحدود ذات أسنان متتابعة", "ينحشر النصل وتنكسر الأسنان", "قطع الشغلات الصغيرة والقضبان والأنابيب والتجاويف والفتحات"], a: 0},
+    {q: "لماذا تُثنى أسنان الشفرة جانبياً؟", o: ["عدد الأسنان في البوصة", "لاستيعاب نشارة أكثر في فراغ أكبر", "تخفيف الضغط لتجنب اندفاع المنشار", "لجعل الشق أعرض من النصل ومنع الانحشار"], a: 3},
+    {q: "ما نوع النصل المناسب للمواد الطرية؟", o: ["14 إلى 16 سناً في البوصة (خشن)", "14 إلى 16 سناً في البوصة", "22 سناً في البوصة", "25.4 مم"], a: 0},
+    {q: "ما نوع النصل المناسب للصلب الطري والمعادن المتوسطة؟", o: ["22 سناً في البوصة (متوسط)", "22 سناً في البوصة", "32 سناً في البوصة (ناعم)", "200 و250 و300 مم"], a: 0},
+    {q: "ما نوع النصل المناسب للمواد عالية الصلادة؟", o: ["32 سناً في البوصة", "32 سناً في البوصة (ناعم)", "16 سناً في البوصة", "200 و250 و300 مم"], a: 1},
+    {q: "ما أول خطوة قبل بدء النشر؟", o: ["عمل حز بداية لتوجيه النصل", "استيعاب النشارة وسحبها خارج الشق", "الإطار والمقبض والنصل ومسمار الشد", "لمنع انحشار شفرة المنشار"], a: 0},
+    {q: "كيف تُركَّب الشفرة في المنشار اليدوي؟", o: ["عمل حز بداية لتوجيه النصل", "والأسنان متجهة بعيداً عن المقبض", "أسنان مثنية بالتبادل جانبياً لتوسيع الشق", "لاستيعاب نشارة أكثر في فراغ أكبر"], a: 1},
+    {q: "متى تقطع شفرة المنشار اليدوي؟", o: ["هيكل ثابت وهيكل قابل للتعديل", "في شوط الدفع للأمام", "في مواجهة اتجاه القطع", "قطع بطيء وسطح رديء"], a: 1},
+    {q: "ماذا يُفعل بالضغط أثناء شوط الرجوع؟", o: ["تخفيف الضغط لتجنب اندفاع المنشار", "استيعاب النشارة وسحبها خارج الشق", "يُخفَّف الضغط ويُرفع النصل قليلاً", "عمل حز بداية لتوجيه النصل"], a: 2},
+    {q: "كيف يجب تثبيت الشغلة أثناء النشر؟", o: ["المنشار الشريطي", "المناشير الآلية", "إسفيني", "بإحكام في الملزمة"], a: 3},
+    {q: "كيف تُنشر الأنابيب رقيقة الجدار؟", o: ["تدوير الأنبوب بعد اختراق الجدار", "لمنع انحشار شفرة المنشار", "يُخفَّف الضغط ويُرفع النصل قليلاً", "منشار المعادن ومنشار التخريم ومنشار الشق (المجاري)"], a: 0},
+    {q: "لماذا يجب أن تكون الشغلة قريبة من فكي الملزمة؟", o: ["بالأداة المحمولة يدوياً", "الأسنان فقط", "لتجنب اهتزاز الشغلة", "المنشار الشريطي"], a: 2},
+    {q: "ما الفائدة من تزييت الشفرة أثناء النشر؟", o: ["إزالة النتوءات بالمبرد", "المنشار الشريطي", "بالأداة المحمولة يدوياً", "يقلل الاحتكاك والحرارة"], a: 3},
+    {q: "ماذا يحدث إذا كان فراغ السن كبيراً جداً للأنابيب الرقيقة؟", o: ["عمل حز بداية لتوجيه النصل", "يحمل نصالاً بأطوال مختلفة", "ينحشر النصل وتنكسر الأسنان", "شفرة ناعمة الأسنان لتشترك عدة أسنان في القطع"], a: 2},
+    {q: "ما الأداة الأنسب لنشر الألواح الرقيقة؟", o: ["عملية قطع بحركة قطع على خط مستقيم", "شفرة ناعمة الأسنان لتشترك عدة أسنان في القطع", "عدد الأسنان في البوصة", "أسنان مثنية بالتبادل جانبياً لتوسيع الشق"], a: 1},
+    {q: "أي المناشير الآلية يقطع بحركة ترددية؟", o: ["إسفيني", "المناشير الآلية", "المنشار الترددي الآلي", "لتجنب اهتزاز الشغلة"], a: 2},
+    {q: "أي منشار آلي يستخدم شريطاً مسنناً مستمراً؟", o: ["بإحكام في الملزمة", "المناشير الآلية", "إزالة النتوءات بالمبرد", "المنشار الشريطي"], a: 3},
+    {q: "أي منشار آلي يستخدم قرصاً دوّاراً مسنناً؟", o: ["المنشار الترددي الآلي", "المنشار الدائري", "المناشير الآلية", "بإحكام في الملزمة"], a: 1},
+    {q: "أي نوع مناشير يُستخدم في المصانع للقطع المتكرر؟", o: ["بإحكام في الملزمة", "المناشير الآلية", "يقلل الاحتكاك والحرارة", "المنشار الترددي الآلي"], a: 1},
+    {q: "ما خطر ترك نصل المنشار مفكوكاً؟", o: ["قد ينكسر النصل ويسبب إصابة", "أشواط مستقيمة منتظمة باستخدام كامل طول النصل", "الإطار والمقبض والنصل ومسمار الشد", "والأسنان متجهة بعيداً عن المقبض"], a: 0},
+    {q: "ما احتياط الأمان عند انتهاء النشر؟", o: ["يُخفَّف الضغط ويُرفع النصل قليلاً", "قطع بطيء وسطح رديء", "صلب عالي السرعة أو صلب سبائكي مقسّى", "تخفيف الضغط لتجنب اندفاع المنشار"], a: 3},
+    {q: "ماذا تُسبب الأسنان الباهتة أو المكسورة؟", o: ["قطع بطيء وسطح رديء", "قطع الشغلات الصغيرة والقضبان والأنابيب والتجاويف والفتحات", "لجعل الشق أعرض من النصل ومنع الانحشار", "يُخفَّف الضغط ويُرفع النصل قليلاً"], a: 0},
+    {q: "ما وضع الجسم الصحيح أثناء النشر؟", o: ["الوقوف منتصباً أمام الملزمة بثبات", "شفرة ناعمة الأسنان لتشترك عدة أسنان في القطع", "شفرات ذات فراغ سن خشن", "لمنع انحشار شفرة المنشار"], a: 0},
+    {q: "ما الحركة الصحيحة لليدين أثناء النشر؟", o: ["تدوير الأنبوب بعد اختراق الجدار", "إسفينية ومقسّاة وبعرض قطع صغير جداً", "أشواط مستقيمة منتظمة باستخدام كامل طول النصل", "في شوط الدفع للأمام"], a: 2},
+    {q: "ما العيب الناتج عن الضغط الزائد؟", o: ["ينحني النصل أو ينكسر", "قطع بطيء وسطح رديء", "منشار المعادن ومنشار التخريم ومنشار الشق (المجاري)", "الإطار والمقبض والنصل ومسمار الشد"], a: 0},
+    {q: "ماذا نفعل بالنتوءات (الزوائد) بعد النشر؟", o: ["بالأداة المحمولة يدوياً", "إزالة النتوءات بالمبرد", "بإحكام في الملزمة", "المنشار الدائري"], a: 1},
+    {q: "ما فراغ السن في النصل الخشن المناسب للمواد الطرية؟", o: ["14 إلى 16 سناً في البوصة", "14 إلى 16 سناً في البوصة (خشن)", "22 سناً في البوصة", "0.6 مم و0.8 مم"], a: 0},
+    {q: "ما شكل سن المنشار؟", o: ["بإحكام في الملزمة", "إسفيني", "يقلل الاحتكاك والحرارة", "المنشار الترددي الآلي"], a: 1}
+  ],
+  filing: [
+    {q: "ما هو المبرد (File)؟", o: ["يمنع تشقق الخشب عند القاعدة", "قطعة معدنية بها أسنان محززة على جانب واحد على الأقل", "إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "المبرد ذو الحافة السكينية"], a: 1},
+    {q: "فيما يُستخدم المبرد؟", o: ["تشكيل قطعة أو تشطيبها", "لتجنب الاهتزاز الذي يفسد القطع ويتلف المبرد", "الإزالة السريعة للمادة والأعمال الخشنة", "القدمان متباعدتان وحرية كاملة لحركة الذراعين"], a: 0},
+    {q: "مم تُصنع المبارد؟", o: ["صلب كروم سبائكي عالي الكربون مقسّى بالماء", "دفع ذيل المبرد في ثقب المقبض", "قطعة معدنية بها أسنان محززة على جانب واحد على الأقل", "مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب"], a: 0},
+    {q: "مم تُصنع مقابض المبارد؟", o: ["المبرد أحادي القطع", "نظارات الأمان", "المبرد المربع", "الخشب أو البلاستيك"], a: 3},
+    {q: "ما معنى إزالة الزوائد الحادة (Deburring)؟", o: ["قطعة معدنية بها أسنان محززة على جانب واحد على الأقل", "إزالة الشظايا الحادة المتبقية عند الأركان بعد القطع", "يُدفع المبرد للأمام بخط مستقيم على الشغلة", "يمنع تشقق الخشب عند القاعدة"], a: 1},
+    {q: "كيف يُركب مقبض المبرد؟", o: ["دفع ذيل المبرد في ثقب المقبض", "البرادة بالدفع المستقيم والبرادة بالسحب والبرادة على المخرطة", "تفقد الأسنان حدتها ويتلف المبرد", "يُدفع المبرد للأمام بخط مستقيم على الشغلة"], a: 0},
+    {q: "ما وظيفة الحلقة المعدنية (Ferrule) حول المقبض؟", o: ["أعلى الملزمة بمستوى الكوع المثني", "حركة تأرجح بدفع الرأس لأسفل ورفع المقبض", "استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "يمنع تشقق الخشب عند القاعدة"], a: 3},
+    {q: "ما مادة طلاء الحلقة المعدنية؟", o: ["شكل المنتج النهائي", "الجلد", "الزنك", "المبرد أحادي القطع"], a: 2},
+    {q: "أي مواد تحتاج مبرداً خاصاً أو مبرداً خشناً (Rasp)؟", o: ["أسنانها القصيرة تحفر أخاديد في المادة", "الزيت يجعل المبرد ينزلق دون قطع", "مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب", "المبرد اليدوي والمسطح ونصف الدائري"], a: 2},
+    {q: "على ماذا يعتمد شكل المبرد المختار؟", o: ["الزنك", "شكل المنتج النهائي", "المبرد نصف الدائري", "شوط الدفع للأمام"], a: 1},
+    {q: "أي مبرد يناسب أخدوداً نصف دائري؟", o: ["دورانها في اتجاهك", "المبرد نصف الدائري", "القطع الخشن (Bastard)", "نظارات الأمان"], a: 1},
+    {q: "ما زاوية صفوف الأسنان في المبرد أحادي القطع؟", o: ["صلب كروم سبائكي عالي الكربون مقسّى بالماء", "نحو 65 درجة عن الخط المركزي", "رفع المبرد بعيداً عن الشغلة", "الزيت يجعل المبرد ينزلق دون قطع"], a: 1},
+    {q: "أي مبرد أسنانه صفوف متوازية؟", o: ["الخشب", "الخشب أو البلاستيك", "المبرد أحادي القطع", "شكل المنتج النهائي"], a: 2},
+    {q: "أي مبرد أسنانه متقاطعة بشكل معيّني؟", o: ["الزنك", "المبرد ثنائي القطع", "المبرد أحادي القطع", "شكل المنتج النهائي"], a: 1},
+    {q: "فيما تُستخدم المبارد أحادية القطع؟", o: ["تباعد الأسنان وعدد الأسنان في البوصة", "صلب كروم سبائكي عالي الكربون مقسّى بالماء", "إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "شحذ الأدوات والتشطيب والبرادة بالسحب"], a: 3},
+    {q: "ما أفضل مبرد لتنعيم حواف الصفائح؟", o: ["المبرد أحادي القطع", "المبرد المسطح", "المبرد نصف الدائري", "الخشب أو البلاستيك"], a: 0},
+    {q: "فيما تُستخدم المبارد ثنائية القطع؟", o: ["تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "للتشطيب فقط للحصول على سطح أملس مستوٍ", "لا تستخدم مبرداً دون مقبض مركّب جيداً", "الإزالة السريعة للمادة والأعمال الخشنة"], a: 3},
+    {q: "على ماذا تدل خشونة أو نعومة المبرد؟", o: ["تشكيل قطعة أو تشطيبها", "تباعد الأسنان وعدد الأسنان في البوصة", "إمالة رأس المبرد لأعلى", "تثبيت الشغلة بإحكام في الملزمة"], a: 1},
+    {q: "ما درجات خشونة المبارد الثلاث؟", o: ["دورانها في اتجاهك", "شوط الدفع للأمام", "خشن ومتوسط وناعم", "الخشب أو البلاستيك"], a: 2},
+    {q: "أي درجة لها أكبر عدد أسنان في البوصة؟", o: ["القطع الناعم (Smooth)", "المبرد أحادي القطع", "دورانها في اتجاهك", "الخشب أو البلاستيك"], a: 0},
+    {q: "أي درجة لها أقل عدد أسنان في البوصة؟", o: ["القطع الخشن (Bastard)", "شوط الدفع للأمام", "الخشب أو البلاستيك", "المبرد المثلث"], a: 0},
+    {q: "أي المبرد الأكثر خشونة بين المتساوية في الطول والشكل؟", o: ["القطع الخشن (Bastard)", "نظارات الأمان", "خشن ومتوسط وناعم", "الخشب أو البلاستيك"], a: 0},
+    {q: "أي المبردين فيه أسنان أكثر في البوصة؟", o: ["المبرد الأقصر (6 بوصات)", "خشن ومتوسط وناعم", "لتجنب الاهتزاز الذي يفسد القطع ويتلف المبرد", "مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب"], a: 0},
+    {q: "أي مبرد للأعمال العامة؟", o: ["القطع الناعم (Smooth)", "المبرد البيضاوي", "المبرد المسطح", "نظارات الأمان"], a: 2},
+    {q: "أي مبرد يُستخدم لبرادة الأجزاء المستديرة؟", o: ["القطع الناعم (Smooth)", "المبرد الدائري", "خشن ومتوسط وناعم", "المبرد نصف الدائري"], a: 1},
+    {q: "أي مبرد يناسب الأسطح المستوية والمنحنية معاً؟", o: ["المبرد البيضاوي", "الجلد", "المبرد نصف الدائري", "القطع الناعم (Smooth)"], a: 2},
+    {q: "أي مبرد يُستخدم في الزوايا الداخلية الحادة وشحذ أسنان المنشار؟", o: ["المبرد المثلث", "شكل المنتج النهائي", "الزنك", "الجلد"], a: 0},
+    {q: "أي مبرد يُستخدم لتوسيع الفتحات المستطيلة؟", o: ["المبرد ثنائي القطع", "الزنك", "المبرد المربع", "نظارات الأمان"], a: 2},
+    {q: "أي مبرد يُستخدم داخل الأخاديد المقعرة الحادة بحافته؟", o: ["الجلد", "دورانها في اتجاهك", "خشن ومتوسط وناعم", "المبرد البيضاوي"], a: 3},
+    {q: "أي مبرد يصنع أخاديد على شكل حرف V؟", o: ["إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "تثبيت الشغلة بإحكام في الملزمة", "للتشطيب فقط للحصول على سطح أملس مستوٍ", "المبرد ذو الحافة السكينية"], a: 3},
+    {q: "لماذا يجب تثبيت الشغلة بإحكام في الملزمة؟", o: ["المبارد أحادية القطع فقط", "في حامل أو أدراج ذات فواصل خشبية", "لتجنب الاهتزاز الذي يفسد القطع ويتلف المبرد", "تشكيل قطعة أو تشطيبها"], a: 2},
+    {q: "ما ارتفاع الملزمة المناسب لعامل متوسط الطول؟", o: ["مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب", "أعلى الملزمة بمستوى الكوع المثني", "إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "يُمسك المبرد من الطرفين ويُدفع ويُسحب على الشغلة"], a: 1},
+    {q: "ما الحل لعامل أقصر من المتوسط؟", o: ["اليد الأقوى على المقبض والأخرى على رأس المبرد", "إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "المبارد أحادية القطع فقط", "وضع منصة صغيرة على الأرض"], a: 3},
+    {q: "بماذا تُحمى الأعمال المصقولة والمعادن الطرية في فكي الملزمة؟", o: ["قطع معدن طري كالنحاس الأحمر أو الأصفر أو الزنك", "دفع ذيل المبرد في ثقب المقبض", "تباعد الأسنان وعدد الأسنان في البوصة", "تشكيل قطعة أو تشطيبها"], a: 0},
+    {q: "ما أفضل مادة لحماية الألومنيوم والرصاص في الملزمة؟", o: ["المبرد ثنائي القطع", "شكل المنتج النهائي", "الخشب", "شوط الدفع للأمام"], a: 2},
+    {q: "ما المادة الموصى بها للأعمال المصقولة على الصلب الطري؟", o: ["القطع الخشن (Bastard)", "الجلد", "المبرد المسطح", "المبرد ثنائي القطع"], a: 1},
+    {q: "كيف يجب أن تكون وقفة المبرِّد؟", o: ["يمنع تشقق الخشب عند القاعدة", "المبرد اليدوي والمسطح ونصف الدائري", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "القدمان متباعدتان وحرية كاملة لحركة الذراعين"], a: 3},
+    {q: "أثناء أي شوط تقطع أسنان المبرد؟", o: ["المبرد المسطح", "شوط الدفع للأمام", "الزنك", "شكل المنتج النهائي"], a: 1},
+    {q: "ما الذي يجب فعله في شوط الرجوع؟", o: ["رفع المبرد بعيداً عن الشغلة", "استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "دفع ذيل المبرد في ثقب المقبض", "مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب"], a: 0},
+    {q: "ماذا يحدث لو ضُغط في شوط الرجوع؟", o: ["تفقد الأسنان حدتها ويتلف المبرد", "استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "أسنانها القصيرة تحفر أخاديد في المادة", "تثبيت الشغلة بإحكام في الملزمة"], a: 0},
+    {q: "كيف تُبرَد قطعة ضيقة للحصول على سطح مستو؟", o: ["يمنع تشقق الخشب عند القاعدة", "إمساك المبرد بشكل مائل وتحريكه على طول القطعة", "إمالة رأس المبرد لأعلى", "المبرد اليدوي والمسطح ونصف الدائري"], a: 1},
+    {q: "ما عمليات البرادة الأساسية الثلاث؟", o: ["مواد طرية كالألومنيوم والنحاس الأصفر والرصاص واللدائن والخشب", "الإزالة السريعة للمادة والأعمال الخشنة", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "البرادة بالدفع المستقيم والبرادة بالسحب والبرادة على المخرطة"], a: 3},
+    {q: "ما هو البرادة بالدفع المستقيم؟", o: ["تفقد الأسنان حدتها ويتلف المبرد", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "المبرد ذو الحافة السكينية", "يُدفع المبرد للأمام بخط مستقيم على الشغلة"], a: 3},
+    {q: "ما هي البرادة بالسحب (Draw-filing)؟", o: ["يُدفع المبرد للأمام بخط مستقيم على الشغلة", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "يُمسك المبرد من الطرفين ويُدفع ويُسحب على الشغلة", "رفع المبرد بعيداً عن الشغلة"], a: 2},
+    {q: "لأي غرض تُستخدم البرادة بالسحب؟", o: ["شحذ الأدوات والتشطيب والبرادة بالسحب", "البرادة بالدفع المستقيم والبرادة بالسحب والبرادة على المخرطة", "استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "للتشطيب فقط للحصول على سطح أملس مستوٍ"], a: 3},
+    {q: "أي نوع مبارد يُستخدم في البرادة بالسحب؟", o: ["لتجنب الاهتزاز الذي يفسد القطع ويتلف المبرد", "تفقد الأسنان حدتها ويتلف المبرد", "أعلى الملزمة بمستوى الكوع المثني", "المبارد أحادية القطع فقط"], a: 3},
+    {q: "لماذا لا تصلح المبارد ثنائية القطع للبرادة بالسحب؟", o: ["أسنانها القصيرة تحفر أخاديد في المادة", "يمنع تشقق الخشب عند القاعدة", "الزيت يجعل المبرد ينزلق دون قطع", "اليد الأقوى على المقبض والأخرى على رأس المبرد"], a: 0},
+    {q: "ما هي البرادة على المخرطة؟", o: ["تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "البرادة بالدفع المستقيم والبرادة بالسحب والبرادة على المخرطة", "إزالة الشظايا الحادة المتبقية عند الأركان بعد القطع", "يمنع تشقق الخشب عند القاعدة"], a: 0},
+    {q: "ما اتجاه دوران الشغلة أثناء البرادة على المخرطة؟", o: ["المبرد المثلث", "شوط الدفع للأمام", "شكل المنتج النهائي", "دورانها في اتجاهك"], a: 3},
+    {q: "أي مبارد تصلح لعمل الأركان المستديرة؟", o: ["يُمسك المبرد من الطرفين ويُدفع ويُسحب على الشغلة", "المبرد اليدوي والمسطح ونصف الدائري", "لا تستخدم مبرداً دون مقبض مركّب جيداً", "أسنانها القصيرة تحفر أخاديد في المادة"], a: 1},
+    {q: "ما الخطوة الأولى لعمل سطح منحنٍ بالمبرد؟", o: ["قطع معدن طري كالنحاس الأحمر أو الأصفر أو الزنك", "تثبيت الشغلة بإحكام في الملزمة", "الزيت يجعل المبرد ينزلق دون قطع", "الإزالة السريعة للمادة والأعمال الخشنة"], a: 1},
+    {q: "كيف يمسك المبرد لعمل منحنى؟", o: ["تثبيت الشغلة بإحكام في الملزمة", "يُدفع المبرد للأمام بخط مستقيم على الشغلة", "اليد الأقوى على المقبض والأخرى على رأس المبرد", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها"], a: 2},
+    {q: "ماذا نفعل قبل بدء الدفع لعمل حافة مستديرة؟", o: ["صلب كروم سبائكي عالي الكربون مقسّى بالماء", "تثبيت الشغلة في المخرطة والبرادة أثناء دورانها", "إمالة رأس المبرد لأعلى", "البرادة بالدفع المستقيم والبرادة بالسحب والبرادة على المخرطة"], a: 2},
+    {q: "ما الحركة التي تصنع المنحنى؟", o: ["قطعة معدنية بها أسنان محززة على جانب واحد على الأقل", "المبرد اليدوي والمسطح ونصف الدائري", "حركة تأرجح بدفع الرأس لأسفل ورفع المقبض", "وضع منصة صغيرة على الأرض"], a: 2},
+    {q: "ما التنظيف الصحيح للمبرد؟", o: ["استخدام فرشاة وعدم طرقه على الملزمة", "دفع ذيل المبرد في ثقب المقبض", "استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "يُمسك المبرد من الطرفين ويُدفع ويُسحب على الشغلة"], a: 0},
+    {q: "كيف تُكسر (تُروَّض) المبرد الجديد؟", o: ["استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "المبرد ذو الحافة السكينية", "وضع منصة صغيرة على الأرض", "رفع المبرد بعيداً عن الشغلة"], a: 0},
+    {q: "لماذا يُبعد المبرد عن الزيت؟", o: ["الزيت يجعل المبرد ينزلق دون قطع", "يمنع تشقق الخشب عند القاعدة", "قطع معدن طري كالنحاس الأحمر أو الأصفر أو الزنك", "يُمسك المبرد من الطرفين ويُدفع ويُسحب على الشغلة"], a: 0},
+    {q: "أين تُخزَّن المبارد؟", o: ["القدمان متباعدتان وحرية كاملة لحركة الذراعين", "الإزالة السريعة للمادة والأعمال الخشنة", "في حامل أو أدراج ذات فواصل خشبية", "إمالة رأس المبرد لأعلى"], a: 2},
+    {q: "ما قاعدة الأمان الأولى عند استخدام المبرد؟", o: ["استخدامه برفق على معادن طرية كالنحاس الأصفر أو البرونز", "شحذ الأدوات والتشطيب والبرادة بالسحب", "دفع ذيل المبرد في ثقب المقبض", "لا تستخدم مبرداً دون مقبض مركّب جيداً"], a: 3},
+    {q: "ما الحماية اللازمة للعينين أثناء البرادة؟", o: ["المبرد المسطح", "نظارات الأمان", "المبرد ثنائي القطع", "الزنك"], a: 1}
+  ],
+  measuring: [
+    {q: "ما هي الكميات الفيزيائية؟", o: ["أجهزة القياس والمقاييس والوسائل المساعدة", "يوفر الوقت والمال ويعطي نتيجة دقيقة", "تكرار القياس واستخدام القيمة المتوسطة", "خواص وحالات وعمليات جسم يمكن قياسها"], a: 3},
+    {q: "ما الرمز المستخدم لكمية الطول؟", o: ["W", "L", "SI", "S"], a: 1},
+    {q: "ما الرمز المستخدم لكمية الكتلة؟", o: ["H", "SI", "M", "t"], a: 2},
+    {q: "ما الرمز المستخدم للزمن؟", o: ["L", "N", "t", "I"], a: 2},
+    {q: "ما الرمز المستخدم لشدة التيار الكهربائي؟", o: ["M", "SI", "L", "I"], a: 3},
+    {q: "ما الرمز المستخدم لدرجة الحرارة؟", o: ["SI", "M", "T", "I"], a: 2},
+    {q: "مم تتكون قيمة الكمية الفيزيائية؟", o: ["تغير اتجاه وقوة القياس على الشغلة نفسها", "القيمة العددية مضروبة في الوحدة", "لتجنب القيم الكبيرة جداً أو الصغيرة جداً", "ساق مدرّجة بفك قياس ثابت وفك متحرك"], a: 1},
+    {q: "في التعبير D = 28.00 mm ماذا يمثل الرمز D؟", o: ["جانب No Go", "الكمية الفيزيائية (القطر)", "لا يدخل الثقب", "الأخطاء المنتظمة"], a: 1},
+    {q: "في التعبير D = 28.00 mm ماذا تمثل mm؟", o: ["نصل قياس العمق", "وحدة الطول (المليمتر)", "جانب No Go", "قيمة قياس أصغر"], a: 1},
+    {q: "على كم كمية أساسية يعتمد نظام الوحدات الدولي SI؟", o: ["يدخل الثقب", "نصل قياس العمق", "القدمة ذات الورنية", "سبع كميات أساسية"], a: 3},
+    {q: "لماذا تُستخدم البوادئ العشرية مع الوحدات؟", o: ["صلب سبائكي أو كربيد التنجستن", "لتجنب القيم الكبيرة جداً أو الصغيرة جداً", "قد تتشوه الشغلة الرقيقة", "خواص وحالات وعمليات جسم يمكن قياسها"], a: 1},
+    {q: "ما طول عمود 0.030 م بعد إضافة البادئة milli؟", o: ["20 °م", "من 0.01 إلى 0.02 مم", "250 مم", "30.00 مم"], a: 3},
+    {q: "أين تُستخدم الوحدات الإمبراطورية؟", o: ["البلوكات القياسية", "مقياس السدادة", "المسطرة", "بريطانيا والولايات المتحدة"], a: 3},
+    {q: "ما قيمة البوصة بالمليمتر؟", o: ["12 بوصة", "20 °م", "25.4 مم", "453.6 جم"], a: 2},
+    {q: "ما قيمة الرطل (pound) بالجرام؟", o: ["20 °م", "1.609 كم", "453.6 جم", "0.3048 م"], a: 2},
+    {q: "ما قيمة القدم (foot) بالمتر؟", o: ["25.4 مم", "0.3048 م", "20 °م", "2 ميكرومتر"], a: 1},
+    {q: "ما عدد البوصات في القدم؟", o: ["من 0.01 إلى 0.02 مم", "2 ميكرومتر", "12 بوصة", "453.6 جم"], a: 2},
+    {q: "ما قيمة الميل (mile) بالكيلومتر؟", o: ["0.3048 م", "من 0.01 إلى 0.02 مم", "1.609 كم", "12 بوصة"], a: 2},
+    {q: "ما أساس وحدة البوصة التقليدي؟", o: ["القدمة ذات الورنية", "الأخطاء المنتظمة", "المسطرة", "عرض الإبهام"], a: 3},
+    {q: "ما فئات أدوات الفحص الثلاث؟", o: ["صلب سبائكي أو كربيد التنجستن", "تغير اتجاه وقوة القياس على الشغلة نفسها", "أجهزة القياس والمقاييس والوسائل المساعدة", "خطأ ناتج عن وضع العين غير الصحيح عند قراءة المقياس"], a: 2},
+    {q: "ما درجة الحرارة القياسية للقياس؟", o: ["12 بوصة", "2 ميكرومتر", "0.3048 م", "20 °م"], a: 3},
+    {q: "ما خطأ المنظر (Parallax)؟", o: ["خواص وحالات وعمليات جسم يمكن قياسها", "خطأ ناتج عن وضع العين غير الصحيح عند قراءة المقياس", "يوفر الوقت والمال ويعطي نتيجة دقيقة", "إزالة السبب مثل المعايرة الصحيحة"], a: 1},
+    {q: "أي أخطاء القياس سببها تغيرات ثابتة كدرجة الحرارة وقوة القياس؟", o: ["المقاييس (الجيجات)", "البلوكات القياسية", "قيمة قياس أصغر", "الأخطاء المنتظمة"], a: 3},
+    {q: "أي أخطاء القياس سببها تغيرات غير معروفة؟", o: ["المقاييس (الجيجات)", "الأخطاء العشوائية", "الورنية الرقمية", "الكمية الفيزيائية (القطر)"], a: 1},
+    {q: "كيف نتجنب الأخطاء المنتظمة؟", o: ["تثبيت المنزلق ثم سحب الورنية بحذر", "إزالة السبب مثل المعايرة الصحيحة", "تكرار القياس واستخدام القيمة المتوسطة", "نظيفة وخالية من النتوءات"], a: 1},
+    {q: "كيف نقلل الأخطاء العشوائية؟", o: ["يوفر الوقت والمال ويعطي نتيجة دقيقة", "خواص وحالات وعمليات جسم يمكن قياسها", "تكرار القياس واستخدام القيمة المتوسطة", "المسافات الداخلية والخارجية والعمق"], a: 2},
+    {q: "ماذا يعتمد اختيار أداة القياس؟", o: ["خطأ ناتج عن وضع العين غير الصحيح عند قراءة المقياس", "تثبيت المنزلق ثم سحب الورنية بحذر", "مقياس الفكين أو مقياس الحلقة", "الدقة المطلوبة وبُعد الشغلة"], a: 3},
+    {q: "أي أداة تمثل الطول بمسافة بين خطوط صغيرة على مقياس؟", o: ["الأخطاء المنتظمة", "وحدة الطول (المليمتر)", "المسطرة", "المقاييس (الجيجات)"], a: 2},
+    {q: "أي أداة تُستخدم لفحص الاستقامة والاستواء؟", o: ["حافة الاستقامة", "البلوكات القياسية", "بريطانيا والولايات المتحدة", "نصل قياس العمق"], a: 0},
+    {q: "ما أصغر فجوة ضوء يمكن كشفها بحافة الاستقامة؟", o: ["30.00 مم", "2 ميكرومتر", "من 0.01 إلى 0.02 مم", "0.3048 م"], a: 1},
+    {q: "ما وظيفة زوايا المهندس (Engineer's squares)؟", o: ["القيمة العددية مضروبة في الوحدة", "فحص تعامد الأسطح واستواءها", "مقياس الفكين أو مقياس الحلقة", "قيمة القياس أعلى من الحقيقية"], a: 1},
+    {q: "أي مقاييس تمثل أبعاداً أو أشكالاً هندسية معينة؟", o: ["المقاييس (الجيجات)", "جانب No Go", "الأخطاء العشوائية", "الأخطاء المنتظمة"], a: 0},
+    {q: "أي مقياس يفحص حدود الثقوب؟", o: ["مقياس السدادة", "المقاييس (الجيجات)", "المسطرة", "الأخطاء العشوائية"], a: 0},
+    {q: "أي مقياس يفحص حدود الأعمدة؟", o: ["فحص تعامد الأسطح واستواءها", "خطأ ناتج عن وضع العين غير الصحيح عند قراءة المقياس", "مقياس الفكين أو مقياس الحلقة", "لتجنب القيم الكبيرة جداً أو الصغيرة جداً"], a: 2},
+    {q: "في المقياس الأسطواني الجانب Go يجب أن", o: ["يدخل الثقب", "نصل قياس العمق", "فكا القياس الداخلي", "الكمية الفيزيائية (القطر)"], a: 0},
+    {q: "في المقياس الأسطواني الجانب No Go يجب أن", o: ["فكا القياس الداخلي", "نصل قياس العمق", "سبع كميات أساسية", "لا يدخل الثقب"], a: 3},
+    {q: "ما لون حلقة جانب No Go؟", o: ["الأحمر", "Green", "White", "Black"], a: 0},
+    {q: "أي الجانبين أقصر في مقياس السدادة؟", o: ["مقياس السدادة", "جانب No Go", "الكمية الفيزيائية (القطر)", "المقاييس (الجيجات)"], a: 1},
+    {q: "ما أقصى قطر تُنتج له المقاييس الأسطوانية؟", o: ["20 °م", "25.4 مم", "81.55 مم", "250 مم"], a: 3},
+    {q: "من أي مادة تُصنع المقاييس الأسطوانية؟", o: ["صلب سبائكي أو كربيد التنجستن", "لتجنب القيم الكبيرة جداً أو الصغيرة جداً", "الدقة المطلوبة وبُعد الشغلة", "تقريب الفكين قدر الإمكان من الشغلة"], a: 0},
+    {q: "ما أدق وأهم تمثيل للأبعاد؟", o: ["قيمة قياس أصغر", "الكمية الفيزيائية (القطر)", "المسطرة", "البلوكات القياسية"], a: 3},
+    {q: "كيف تكون أوجه البلوكات القياسية؟", o: ["وجهان متقابلان مصقولان مستويان ومتوازيان", "تغير اتجاه وقوة القياس على الشغلة نفسها", "يوفر الوقت والمال ويعطي نتيجة دقيقة", "قد تتشوه الشغلة الرقيقة"], a: 0},
+    {q: "ما أداة القياس الأكثر شيوعاً في الهندسة الميكانيكية؟", o: ["يدخل الثقب", "حافة الاستقامة", "القدمة ذات الورنية", "قيمة قياس أصغر"], a: 2},
+    {q: "ما قياسات الورنية التي يمكن إجراؤها؟", o: ["القيمة العددية مضروبة في الوحدة", "المسافات الداخلية والخارجية والعمق", "صلب سبائكي أو كربيد التنجستن", "فحص تعامد الأسطح واستواءها"], a: 1},
+    {q: "مم يتكون الورنية الميكانيكية؟", o: ["ساق مدرّجة بفك قياس ثابت وفك متحرك", "وجهان متقابلان مصقولان مستويان ومتوازيان", "تقريب الفكين قدر الإمكان من الشغلة", "خواص وحالات وعمليات جسم يمكن قياسها"], a: 0},
+    {q: "ما دقة الورنية الرقمية؟", o: ["25.4 مم", "من 0.01 إلى 0.02 مم", "20 °م", "1.609 كم"], a: 1},
+    {q: "ما قراءة الورنية: 81 مم على المقياس الثابت و0.55 مم على الورنية؟", o: ["من 0.01 إلى 0.02 مم", "81.55 مم", "250 مم", "0.3048 م"], a: 1},
+    {q: "أي جزء في الورنية يقيس العمق؟", o: ["الكمية الفيزيائية (القطر)", "الورنية الرقمية", "يدخل الثقب", "نصل قياس العمق"], a: 3},
+    {q: "أي جزء يقيس عرض الأخدود الداخلي؟", o: ["القدمة ذات الورنية", "نصل قياس العمق", "حافة الاستقامة", "فكا القياس الداخلي"], a: 3},
+    {q: "كيف تُجرى القياسات الخارجية بالورنية؟", o: ["تقريب الفكين قدر الإمكان من الشغلة", "نظيفة وخالية من النتوءات", "القيمة العددية مضروبة في الوحدة", "مقياس الفكين أو مقياس الحلقة"], a: 0},
+    {q: "ما الجانب الذي يُوضع على الشغلة عند قياس العمق؟", o: ["القيمة العددية مضروبة في الوحدة", "الجانب المدرّج من نصل العمق", "تكرار القياس واستخدام القيمة المتوسطة", "خواص وحالات وعمليات جسم يمكن قياسها"], a: 1},
+    {q: "كيف تكون حالة أسطح القياس؟", o: ["نظيفة وخالية من النتوءات", "تقريب الفكين قدر الإمكان من الشغلة", "مقياس الفكين أو مقياس الحلقة", "صلب سبائكي أو كربيد التنجستن"], a: 0},
+    {q: "إذا صعبت قراءة الورنية الميكانيكية فماذا نفعل؟", o: ["تثبيت المنزلق ثم سحب الورنية بحذر", "قيمة القياس أعلى من الحقيقية", "القيمة العددية مضروبة في الوحدة", "تغير اتجاه وقوة القياس على الشغلة نفسها"], a: 0},
+    {q: "أي نوع ورنية أسهل قراءة وأقل أخطاء؟", o: ["الورنية الرقمية", "بريطانيا والولايات المتحدة", "الأخطاء العشوائية", "لا يدخل الثقب"], a: 0},
+    {q: "ما تأثير قوة القياس العالية على الشغلات الرقيقة؟", o: ["ساق مدرّجة بفك قياس ثابت وفك متحرك", "خطأ ناتج عن وضع العين غير الصحيح عند قراءة المقياس", "قد تتشوه الشغلة الرقيقة", "المسافات الداخلية والخارجية والعمق"], a: 2},
+    {q: "لماذا تزداد أخطاء القياس عند الجمع بين قياس خارجي وداخلي وعمق؟", o: ["يوفر الوقت والمال ويعطي نتيجة دقيقة", "تغير اتجاه وقوة القياس على الشغلة نفسها", "صلب سبائكي أو كربيد التنجستن", "تقريب الفكين قدر الإمكان من الشغلة"], a: 1},
+    {q: "ما الغرض الأساسي لاختيار أداة القياس الصحيحة؟", o: ["يوفر الوقت والمال ويعطي نتيجة دقيقة", "أجهزة القياس والمقاييس والوسائل المساعدة", "تثبيت المنزلق ثم سحب الورنية بحذر", "المسافات الداخلية والخارجية والعمق"], a: 0},
+    {q: "ما نظام الوحدات الدولي المختصر؟", o: ["T", "I", "SI", "N"], a: 2},
+    {q: "ما تأثير ارتفاع حرارة الشغلة على قيمة القياس؟", o: ["المسافات الداخلية والخارجية والعمق", "قيمة القياس أعلى من الحقيقية", "مقياس الفكين أو مقياس الحلقة", "إزالة السبب مثل المعايرة الصحيحة"], a: 1},
+    {q: "ما تأثير تآكل أسطح القياس في القياسات الخارجية؟", o: ["الأخطاء المنتظمة", "قيمة قياس أصغر", "عرض الإبهام", "جانب No Go"], a: 1}
+  ]
+};
+
+// =================== حالة التطبيق ===================
+
+let state = {
+  currentSection: null,
+  currentQuestion: 0,
+  answers: {},
+  results: JSON.parse(localStorage.getItem('quizResults') || '{}')
+};
+
+const sectionNames = {
+  drilling: 'الحفر',
+  costs: 'التكلفة',
+  forming: 'التشكيل',
+  materials: 'المواد',
+  cutting: 'القطع',
+  marking: 'العلام',
+  sawing: 'النشر',
+  filing: 'البرادة',
+  measuring: 'القياس'
+};
+
+// =================== الوظائف ===================
+
+function startQuiz(section) {
+  state.currentSection = section;
+  state.currentQuestion = 0;
+  state.answers = {};
+  
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.add('active');
+  document.getElementById('quizTitle').textContent = '📝 اختبار: ' + sectionNames[section];
+  
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const section = state.currentSection;
+  const qIndex = state.currentQuestion;
+  const q = questions[section][qIndex];
+  const total = questions[section].length;
+  
+  document.getElementById('questionNumber').textContent = `السؤال ${qIndex + 1} من ${total}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressText').textContent = `السؤال ${qIndex + 1} من ${total}`;
+  document.getElementById('progressFill').style.width = `${((qIndex + 1) / total) * 100}%`;
+  
+  const optionsList = document.getElementById('optionsList');
+  optionsList.innerHTML = '';
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  q.o.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (state.answers[qIndex] === idx ? ' selected' : '');
+    div.innerHTML = `<div class="option-letter">${letters[idx]}</div><div>${opt}</div>`;
+    div.onclick = () => selectOption(idx);
+    optionsList.appendChild(div);
+  });
+  
+  document.getElementById('prevBtn').disabled = qIndex === 0;
+  document.getElementById('nextBtn').textContent = qIndex === total - 1 ? '✓ إنهاء الاختبار' : 'التالي ←';
+}
+
+function selectOption(idx) {
+  state.answers[state.currentQuestion] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  const total = questions[state.currentSection].length;
+  if (state.currentQuestion < total - 1) {
+    state.currentQuestion++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQuestion > 0) {
+    state.currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function confirmExit() {
+  document.getElementById('exitModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('exitModal').classList.remove('active');
+}
+
+function exitQuiz() {
+  closeModal();
+  finishQuiz(true);
+}
+
+function finishQuiz(isExit = false) {
+  const section = state.currentSection;
+  const total = questions[section].length;
+  const answered = Object.keys(state.answers).length;
+  let correct = 0;
+  
+  for (let qIdx in state.answers) {
+    if (state.answers[qIdx] === questions[section][qIdx].a) {
+      correct++;
+    }
+  }
+  
+  const wrong = answered - correct;
+  const percentage = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  
+  state.results[section] = {
+    correct,
+    wrong,
+    answered,
+    total,
+    percentage,
+    date: new Date().toLocaleDateString('ar-EG')
+  };
+  localStorage.setItem('quizResults', JSON.stringify(state.results));
+  
+  showResults(percentage, correct, wrong, answered, total, isExit);
+}
+
+function showResults(percentage, correct, wrong, answered, total, isExit) {
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+  
+  const scoreCircle = document.getElementById('scoreCircle');
+  scoreCircle.style.setProperty('--score-percent', percentage + '%');
+  
+  document.getElementById('scoreValue').textContent = percentage + '%';
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('totalQuestions').textContent = total;
+  
+  let title = '', message = '';
+  if (percentage >= 90) { title = '🏆 ممتاز!'; message = 'أداء استثنائي، استمر على هذا المستوى!'; }
+  else if (percentage >= 75) { title = '🎉 جيد جداً!'; message = 'نتيجة رائعة، يمكنك تحقيق الأفضل!'; }
+  else if (percentage >= 60) { title = '👍 جيد'; message = 'نتيجة جيدة، راجع بعض المفاهيم للتحسن.'; }
+  else if (percentage >= 40) { title = '📚 مقبول'; message = 'تحتاج لمزيد من المراجعة والدراسة.'; }
+  else { title = '💪 حاول مرة أخرى'; message = 'لا تيأس، راجع المادة وحاول مجدداً!'; }
+  
+  if (isExit) {
+    title = '⚠️ انسحاب من الاختبار';
+    message = `تم حساب درجتك بناءً على ${answered} سؤال من أصل ${total}.`;
+  }
+  
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsMessage').textContent = message;
+  
+  // إخفاء/إظهار زر المراجعة
+  const reviewBtn = document.getElementById('reviewBtn');
+  if (wrong > 0) {
+    reviewBtn.classList.remove('hidden');
+  } else {
+    reviewBtn.classList.add('hidden');
+  }
+  
+  renderAllSectionsSummary();
+}
+
+function renderAllSectionsSummary() {
+  const container = document.getElementById('allSectionsSummary');
+  let html = '';
+  let totalCorrect = 0, totalAnswered = 0, totalQuestions = 0;
+  
+  ['drilling', 'costs', 'forming', 'materials', 'cutting', 'marking', 'sawing', 'filing', 'measuring'].forEach(section => {
+    const r = state.results[section];
+    if (r) {
+      html += `
+        <div class="summary-row">
+          <span>${sectionNames[section]}</span>
+          <span>${r.correct}/${r.answered} (${r.percentage}%)</span>
+        </div>
+      `;
+      totalCorrect += r.correct;
+      totalAnswered += r.answered;
+      totalQuestions += r.total;
+    } else {
+      html += `
+        <div class="summary-row">
+          <span>${sectionNames[section]}</span>
+          <span style="color: var(--text-dim);">لم يُجرَ بعد</span>
+        </div>
+      `;
+      totalQuestions += 60;
+    }
+  });
+  
+  const overallPercent = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+  html += `
+    <div class="summary-row">
+      <span>🏆 الإجمالي الكلي</span>
+      <span>${totalCorrect}/${totalAnswered} من ${totalQuestions} (${overallPercent}%)</span>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+}
+
+function goHome() {
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('reviewScreen').classList.remove('active');
+  document.getElementById('homeScreen').classList.remove('hidden');
+  renderPreviousSummary();
+}
+
+function renderPreviousSummary() {
+  const container = document.getElementById('previousSummary');
+  const results = state.results;
+  const keys = Object.keys(results);
+  
+  if (keys.length === 0) {
+    container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">لم تبدأ أي اختبار بعد. اختر قسماً للبدء!</p>';
+    return;
+  }
+  
+  let html = '';
+  let totalCorrect = 0, totalAnswered = 0;
+  
+  keys.forEach(section => {
+    const r = results[section];
+    html += `
+      <div class="summary-row">
+        <span>${sectionNames[section]} <small style="color: var(--text-dim);">(${r.date})</small></span>
+        <span>${r.correct}/${r.answered} (${r.percentage}%)</span>
+      </div>
+    `;
+    totalCorrect += r.correct;
+    totalAnswered += r.answered;
+  });
+  
+  const overallPercent = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+  html += `
+    <div class="summary-row">
+      <span>🏆 الإجمالي الكلي</span>
+      <span>${totalCorrect}/${totalAnswered} (${overallPercent}%)</span>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+}
+
+function restartQuiz() {
+  startQuiz(state.currentSection);
+}
+
+// =================== وظيفة المراجعة ===================
+
+function showReview() {
+  const section = state.currentSection;
+  const total = questions[section].length;
+  const mistakes = [];
+  const unanswered = [];
+  
+  // جمع الأسئلة الخاطئة
+  for (let i = 0; i < total; i++) {
+    const q = questions[section][i];
+    const userAnswer = state.answers[i];
+    
+    if (userAnswer === undefined) {
+      continue; // الأسئلة غير المجابة لا تدخل في المراجعة
+    } else if (userAnswer !== q.a) {
+      mistakes.push({ 
+        index: i, 
+        question: q, 
+        userAnswer: userAnswer 
+      });
+    }
+  }
+  
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('reviewScreen').classList.add('active');
+  
+  // تحديث الإحصائيات
+  document.getElementById('totalMistakes').textContent = mistakes.length;
+  const uc = document.getElementById('unansweredCount'); if (uc) { uc.textContent = 0; if (uc.parentElement) uc.parentElement.style.display = 'none'; }
+  
+  const container = document.getElementById('mistakesContainer');
+  container.innerHTML = '';
+  
+  // إذا لم توجد أخطاء ولا أسئلة غير مجابة
+  if (mistakes.length === 0) {
+    container.innerHTML = `
+      <div class="no-mistakes">
+        <span class="no-mistakes-icon">🎉</span>
+        <h3>ممتاز! لا توجد أخطاء</h3>
+        <p>أجبت على جميع الأسئلة بشكل صحيح. أحسنت!</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // عرض الأسئلة غير المجابة أولاً
+  if (unanswered.length > 0) {
+    const sectionHeader = document.createElement('div');
+    sectionHeader.style.cssText = 'color: var(--warning); font-size: 1.3rem; margin: 20px 0 15px; padding: 10px; border-right: 4px solid var(--warning); background: rgba(243,156,18,0.08); border-radius: 8px; padding-right: 15px;';
+    sectionHeader.innerHTML = `⚠️ أسئلة لم تُجب عليها (${unanswered.length})`;
+    container.appendChild(sectionHeader);
+    
+    unanswered.forEach((item, idx) => {
+      container.appendChild(createMistakeCard(item, idx + 1, true));
+    });
+  }
+  
+  // عرض الإجابات الخاطئة
+  if (mistakes.length > 0) {
+    const sectionHeader = document.createElement('div');
+    sectionHeader.style.cssText = 'color: var(--danger); font-size: 1.3rem; margin: 20px 0 15px; padding: 10px; border-right: 4px solid var(--danger); background: rgba(231,76,60,0.08); border-radius: 8px; padding-right: 15px;';
+    sectionHeader.innerHTML = `❌ الإجابات الخاطئة (${mistakes.length})`;
+    container.appendChild(sectionHeader);
+    
+    mistakes.forEach((item, idx) => {
+      container.appendChild(createMistakeCard(item, idx + 1, false));
+    });
+  }
+  
+  // التمرير لأعلى
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function createMistakeCard(item, number, isUnanswered) {
+  const card = document.createElement('div');
+  card.className = 'mistake-card';
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  const q = item.question;
+  const correctAnswer = q.o[q.a];
+  const correctLetter = letters[q.a];
+  
+  let userAnswerHtml = '';
+  if (isUnanswered) {
+    userAnswerHtml = `
+      <div class="answer-row wrong">
+        <span class="answer-icon">⚠️</span>
+        <div class="answer-content">
+          <div class="answer-label">إجابتك</div>
+          <div class="answer-text" style="font-style: italic;">لم تجب على هذا السؤال</div>
+        </div>
+      </div>
+    `;
+  } else {
+    const userLetter = letters[item.userAnswer];
+    const userText = q.o[item.userAnswer];
+    userAnswerHtml = `
+      <div class="answer-row wrong">
+        <span class="answer-icon">❌</span>
+        <div class="answer-content">
+          <div class="answer-label">إجابتك (${userLetter})</div>
+          <div class="answer-text">${userText}</div>
+        </div>
+      </div>
+    `;
+  }
+  
+  card.innerHTML = `
+    <span class="mistake-number">السؤال ${item.index + 1}</span>
+    <div class="mistake-question">${q.q}</div>
+    <div class="answer-block">
+      ${userAnswerHtml}
+      <div class="answer-row correct">
+        <span class="answer-icon">✅</span>
+        <div class="answer-content">
+          <div class="answer-label">الإجابة الصحيحة (${correctLetter})</div>
+          <div class="answer-text">${correctAnswer}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  return card;
+}
+
+function backToResults() {
+  document.getElementById('reviewScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderPreviousSummary();
+});
+</script>
+
+</body>
+</html>
